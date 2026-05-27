@@ -1,0 +1,2485 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>光影与算法</title>
+  <meta name="description" content="AI 学习者与摄影师的个人网站">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-primary: #100c16;
+      --bg-secondary: #1c1525;
+      --text-primary: #f7f5fa;
+      --text-secondary: #9b98a6;
+      --accent-purple: #9a6cb5;
+      --accent-orange: #ff8f54;
+      --accent-yellow: #ffd479;
+      --border-light: rgba(255, 255, 255, 0.08);
+      --glass-bg: rgba(28, 21, 37, 0.48);
+      --gradient-sunset: linear-gradient(135deg, var(--accent-purple) 0%, var(--accent-orange) 50%, var(--accent-yellow) 100%);
+      --shadow-soft: 0 24px 80px rgba(0, 0, 0, 0.28);
+      --container-wide: 1440px;
+      --container-narrow: 1000px;
+      --hero-lead-color: rgba(247, 245, 250, 0.78);
+      --hero-title-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+      --hero-overlay-bottom: rgba(16, 12, 22, 0.98);
+      --hero-overlay-middle: rgba(16, 12, 22, 0.74);
+      --hero-overlay-light: rgba(16, 12, 22, 0.18);
+      --hero-overlay-top: rgba(16, 12, 22, 0.22);
+      --page-glow-opacity: 1;
+      --hero-image: url("https://images.unsplash.com/photo-1502481851512-e9e2529bfbf9?q=80&w=2560&auto=format&fit=crop");
+    }
+
+    html[data-theme="light"] {
+      --bg-primary: #fcfcfa;
+      --bg-secondary: #f3f2ee;
+      --text-primary: #1a1a24;
+      --text-secondary: #6b6a75;
+      --accent-purple: #8b5fbf;
+      --accent-orange: #ff8c42;
+      --accent-yellow: #ffd166;
+      --border-light: rgba(26, 26, 36, 0.08);
+      --glass-bg: rgba(252, 252, 250, 0.72);
+      --shadow-soft: 0 18px 50px rgba(26, 26, 36, 0.08);
+      --hero-lead-color: rgba(26, 26, 36, 0.76);
+      --hero-title-shadow: 0 10px 32px rgba(252, 252, 250, 0.55);
+      --hero-overlay-bottom: rgba(252, 252, 250, 0.94);
+      --hero-overlay-middle: rgba(252, 252, 250, 0.72);
+      --hero-overlay-light: rgba(252, 252, 250, 0.14);
+      --hero-overlay-top: rgba(252, 252, 250, 0.16);
+      --page-glow-opacity: 0.72;
+      --hero-image: url("https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?q=80&w=2560&auto=format&fit=crop");
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Noto Sans SC", "Inter", system-ui, sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      line-height: 1.8;
+      letter-spacing: 0.02em;
+      transition: background-color 0.35s ease, color 0.35s ease;
+      position: relative;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: -2;
+      background: radial-gradient(circle at 50% 0%, rgba(154, 108, 181, 0.08) 0%, transparent 45%);
+      opacity: var(--page-glow-opacity);
+      transition: opacity 0.45s ease;
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 120;
+      opacity: 0;
+      background:
+        radial-gradient(circle at 30% 20%, rgba(154, 108, 181, 0.22), transparent 38%),
+        radial-gradient(circle at 70% 32%, rgba(255, 143, 84, 0.18), transparent 42%),
+        linear-gradient(135deg, rgba(16, 12, 22, 0.16), rgba(252, 252, 250, 0.18));
+      transition: opacity 0.42s ease;
+    }
+
+    body.theme-transitioning::after {
+      opacity: 1;
+    }
+
+    ::selection {
+      background: rgba(255, 143, 84, 0.2);
+      color: var(--accent-yellow);
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    img {
+      display: block;
+      max-width: 100%;
+    }
+
+    .page {
+      min-height: 100vh;
+    }
+
+    .container-wide,
+    .container-narrow {
+      width: min(100% - 48px, var(--container-wide));
+      margin: 0 auto;
+    }
+
+    .container-narrow {
+      width: min(100% - 48px, var(--container-narrow));
+    }
+
+    .site-nav {
+      position: fixed;
+      inset: 0 0 auto 0;
+      z-index: 40;
+      transition: background-color 0.3s ease, backdrop-filter 0.3s ease, border-color 0.3s ease;
+      border-bottom: 1px solid transparent;
+    }
+
+    .site-nav.is-scrolled {
+      background: var(--glass-bg);
+      backdrop-filter: blur(14px);
+      border-color: var(--border-light);
+    }
+
+    .site-nav__inner {
+      width: min(100% - 48px, var(--container-wide));
+      margin: 0 auto;
+      min-height: 84px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 24px;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .theme-toggle {
+      border: 1px solid var(--border-light);
+      background: var(--glass-bg);
+      color: var(--text-primary);
+      border-radius: 999px;
+      width: 42px;
+      height: 42px;
+      padding: 0;
+      font: inherit;
+      font-size: 0.88rem;
+      line-height: 1;
+      cursor: pointer;
+      transition: background-color 0.3s ease, border-color 0.3s ease, transform 0.3s ease, color 0.3s ease, box-shadow 0.3s ease;
+      backdrop-filter: blur(12px);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+    }
+
+    .theme-toggle:hover,
+    .theme-toggle:focus-visible {
+      transform: translateY(-1px);
+      border-color: rgba(255, 255, 255, 0.16);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12);
+      outline: none;
+    }
+
+    .theme-toggle__icons {
+      position: relative;
+      width: 18px;
+      height: 18px;
+      flex: 0 0 18px;
+    }
+
+    .theme-toggle__icon {
+      position: absolute;
+      inset: 0;
+      width: 18px;
+      height: 18px;
+      transition: transform 0.35s ease, opacity 0.35s ease;
+      transform-origin: center;
+    }
+
+    .theme-toggle__sun {
+      opacity: 0;
+      transform: rotate(-20deg) scale(0.72);
+    }
+
+    .theme-toggle__moon {
+      opacity: 1;
+      transform: rotate(0deg) scale(1);
+    }
+
+    html[data-theme="light"] .theme-toggle__sun {
+      opacity: 1;
+      transform: rotate(0deg) scale(1);
+    }
+
+    html[data-theme="light"] .theme-toggle__moon {
+      opacity: 0;
+      transform: rotate(18deg) scale(0.72);
+    }
+
+    .nav-link {
+      position: relative;
+      font-size: 0.95rem;
+      color: var(--text-secondary);
+      transition: color 0.3s ease;
+    }
+
+    .nav-link::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: -6px;
+      width: 0;
+      height: 1px;
+      background: currentColor;
+      transition: width 0.3s ease;
+    }
+
+    .nav-link:hover::after,
+    .nav-link:focus-visible::after {
+      width: 100%;
+    }
+
+    .nav-link:hover,
+    .nav-link:focus-visible {
+      color: var(--text-primary);
+      outline: none;
+    }
+
+    .hero {
+      position: relative;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+    }
+
+    .hero__bg {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(to top, var(--hero-overlay-bottom) 0%, var(--hero-overlay-middle) 28%, var(--hero-overlay-light) 60%, var(--hero-overlay-top) 100%),
+        var(--hero-image);
+      background-size: cover;
+      background-position: center;
+      transform: scale(1.03);
+      transition: background-image 0.35s ease;
+    }
+
+    .hero__content {
+      position: relative;
+      z-index: 1;
+      width: min(100% - 48px, 980px);
+      padding-top: 84px;
+      text-align: center;
+    }
+
+    .hero__title {
+      margin: 0;
+      font-family: "Noto Serif SC", serif;
+      font-size: clamp(3.4rem, 10vw, 7rem);
+      line-height: 1.08;
+      font-weight: 600;
+      text-shadow: var(--hero-title-shadow);
+    }
+
+    .hero__title-accent {
+      display: inline-block;
+      background: var(--gradient-sunset);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      font-style: italic;
+    }
+
+    .hero__lead {
+      margin: 24px auto 0;
+      max-width: 780px;
+      font-size: clamp(1rem, 2.2vw, 1.32rem);
+      color: var(--hero-lead-color);
+    }
+
+    .scroll-indicator {
+      position: absolute;
+      left: 50%;
+      bottom: 32px;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      color: var(--text-secondary);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.24em;
+    }
+
+    .scroll-indicator__line {
+      width: 1px;
+      height: 48px;
+      background: var(--border-light);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .scroll-indicator__line::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to bottom, transparent, var(--accent-orange), transparent);
+      animation: scroll-line 1.8s linear infinite;
+    }
+
+    .section {
+      padding: 128px 0;
+      border-top: 1px solid var(--border-light);
+    }
+
+    .section--first {
+      border-top: none;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      margin-bottom: 16px;
+      font-size: 0.82rem;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--accent-orange);
+    }
+
+    .section-title {
+      margin: 0;
+      font-family: "Noto Serif SC", serif;
+      font-size: clamp(2.2rem, 4vw, 3.5rem);
+      line-height: 1.2;
+      font-weight: 600;
+    }
+
+    .section-title em {
+      font-style: italic;
+      font-weight: 400;
+      color: var(--text-secondary);
+      font-size: 0.78em;
+    }
+
+    .about-quote {
+      margin: 0;
+      font-family: "Noto Serif SC", serif;
+      font-size: clamp(1.8rem, 3vw, 2.6rem);
+      line-height: 1.35;
+      color: var(--accent-purple);
+      font-style: italic;
+    }
+
+    .about-grid {
+      margin-top: 56px;
+      display: grid;
+      grid-template-columns: 1fr 1.35fr;
+      gap: 64px;
+      align-items: start;
+    }
+
+    .profile-image {
+      position: relative;
+      aspect-ratio: 4 / 5;
+      overflow: hidden;
+      border-radius: 4px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .profile-image img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: opacity 1s ease, transform 1s ease;
+    }
+
+    .profile-image img:last-child {
+      opacity: 0;
+    }
+
+    .profile-image:hover img:first-child {
+      opacity: 0;
+      transform: scale(1.05);
+    }
+
+    .profile-image:hover img:last-child {
+      opacity: 1;
+      transform: scale(1.05);
+    }
+
+    .meta-list {
+      margin-top: 24px;
+      display: grid;
+      gap: 0;
+      color: var(--text-secondary);
+      font-size: 0.96rem;
+    }
+
+    .meta-list div {
+      padding: 18px 0;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .meta-list span {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 0.72rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+    }
+
+    .meta-list strong {
+      display: block;
+      color: var(--text-primary);
+      font-size: 1rem;
+      font-weight: 500;
+      letter-spacing: 0;
+    }
+
+    .about-copy h3 {
+      margin: 0 0 24px;
+      font-size: 1.7rem;
+      font-weight: 500;
+    }
+
+    .about-copy p {
+      margin: 0 0 18px;
+      font-size: 1.05rem;
+      color: var(--text-secondary);
+    }
+
+    .section-head {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 56px;
+    }
+
+    .section-note {
+      max-width: 360px;
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+      text-align: right;
+    }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 28px;
+    }
+
+    .gallery-card {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      color: inherit;
+    }
+
+    .gallery-card--wide {
+      grid-column: span 7;
+    }
+
+    .gallery-card--tall {
+      grid-column: span 5;
+      margin-top: 88px;
+    }
+
+    .gallery-card--square {
+      grid-column: span 4;
+      margin-top: -28px;
+    }
+
+    .gallery-card--panorama {
+      grid-column: span 8;
+    }
+
+    .media {
+      position: relative;
+      overflow: hidden;
+      border-radius: 4px;
+      background: var(--bg-secondary);
+    }
+
+    .media--wide {
+      aspect-ratio: 16 / 10;
+    }
+
+    .media--tall {
+      aspect-ratio: 3 / 4;
+    }
+
+    .media--square {
+      aspect-ratio: 1 / 1;
+    }
+
+    .media--panorama {
+      aspect-ratio: 21 / 9;
+    }
+
+    .media--regular {
+      aspect-ratio: 4 / 3;
+    }
+
+    .media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 1.4s ease, opacity 0.5s ease;
+    }
+
+    .media::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.16);
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+
+    .gallery-card:hover .media::after,
+    .work-card:hover .media::after {
+      opacity: 1;
+    }
+
+    .gallery-card:hover .media img,
+    .work-card:hover .media img {
+      transform: scale(1.05);
+    }
+
+    .card-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      font-size: 0.94rem;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 1.12rem;
+      font-weight: 500;
+    }
+
+    .card-title small {
+      color: var(--text-secondary);
+      font-size: 0.85rem;
+      font-weight: 400;
+    }
+
+    .card-date {
+      color: var(--text-secondary);
+      font-family: "Noto Serif SC", serif;
+      font-size: 0.9rem;
+      white-space: nowrap;
+    }
+
+    .works-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 42px;
+    }
+
+    .work-card {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .work-category {
+      color: var(--text-secondary);
+      font-size: 0.8rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+    }
+
+    .work-card h3 {
+      margin: 0;
+      font-family: "Noto Serif SC", serif;
+      font-size: 1.8rem;
+      font-weight: 500;
+    }
+
+    .work-card p {
+      margin: 0;
+      color: var(--text-secondary);
+      font-size: 0.98rem;
+    }
+
+    .tetris-card {
+      border: 0;
+      padding: 0;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .tetris-preview {
+      position: relative;
+      min-height: 100%;
+      background:
+        radial-gradient(circle at 28% 18%, rgba(255, 212, 121, 0.24), transparent 34%),
+        linear-gradient(135deg, rgba(154, 108, 181, 0.34), rgba(255, 143, 84, 0.18));
+    }
+
+    .tetris-preview__grid {
+      position: absolute;
+      inset: 28px;
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      grid-template-rows: repeat(8, 1fr);
+      gap: 4px;
+      opacity: 0.82;
+      transition: transform 1.4s ease;
+    }
+
+    .tetris-card:hover .tetris-preview__grid {
+      transform: scale(1.05);
+    }
+
+    .tetris-preview__grid span {
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      background: rgba(255, 255, 255, 0.035);
+    }
+
+    .tetris-preview__grid span:nth-child(14),
+    .tetris-preview__grid span:nth-child(24),
+    .tetris-preview__grid span:nth-child(34),
+    .tetris-preview__grid span:nth-child(35),
+    .tetris-preview__grid span:nth-child(45),
+    .tetris-preview__grid span:nth-child(53),
+    .tetris-preview__grid span:nth-child(54),
+    .tetris-preview__grid span:nth-child(55),
+    .tetris-preview__grid span:nth-child(66),
+    .tetris-preview__grid span:nth-child(67),
+    .tetris-preview__grid span:nth-child(68),
+    .tetris-preview__grid span:nth-child(69) {
+      background: rgba(255, 212, 121, 0.82);
+    }
+
+    .tetris-panel {
+      display: none;
+      margin-top: 64px;
+      padding: 32px;
+      border: 1px solid var(--border-light);
+      background: var(--glass-bg);
+      backdrop-filter: blur(14px);
+    }
+
+    .tetris-panel.is-open {
+      display: block;
+      animation: tetris-in 0.42s ease both;
+    }
+
+    @keyframes tetris-in {
+      from { opacity: 0; transform: translateY(22px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .tetris-panel__head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 28px;
+    }
+
+    .tetris-panel__head h3 {
+      margin: 8px 0 0;
+      font-family: "Noto Serif SC", serif;
+      font-size: clamp(2rem, 4vw, 3rem);
+      font-weight: 500;
+    }
+
+    .tetris-close {
+      border: 0;
+      background: transparent;
+      color: var(--text-secondary);
+      font: inherit;
+      cursor: pointer;
+      transition: color 0.3s ease;
+    }
+
+    .tetris-close:hover {
+      color: var(--accent-yellow);
+    }
+
+    .tetris-game {
+      display: grid;
+      grid-template-columns: minmax(260px, 360px) 1fr;
+      gap: 28px;
+      align-items: start;
+    }
+
+    .tetris-board-wrap {
+      position: relative;
+      width: min(100%, 360px);
+      aspect-ratio: 10 / 20;
+      border: 1px solid var(--border-light);
+      background: rgba(0, 0, 0, 0.25);
+      box-shadow: var(--shadow-soft);
+    }
+
+    #tetris-board {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .tetris-overlay {
+      position: absolute;
+      inset: 0;
+      display: none;
+      place-items: center;
+      background: rgba(16, 12, 22, 0.82);
+      text-align: center;
+      backdrop-filter: blur(8px);
+    }
+
+    .tetris-overlay.is-visible {
+      display: grid;
+    }
+
+    .tetris-overlay strong {
+      display: block;
+      margin-bottom: 18px;
+      color: var(--accent-yellow);
+      font-family: "Noto Serif SC", serif;
+      font-size: 2.4rem;
+    }
+
+    .tetris-side {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .tetris-stats {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .tetris-stat,
+    .tetris-next {
+      border: 1px solid var(--border-light);
+      background: rgba(255, 255, 255, 0.03);
+      padding: 16px;
+    }
+
+    .tetris-stat span,
+    .tetris-next span {
+      display: block;
+      color: var(--text-secondary);
+      font-size: 0.75rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+    }
+
+    .tetris-stat strong {
+      display: block;
+      margin-top: 8px;
+      font-family: "Noto Serif SC", serif;
+      font-size: 1.8rem;
+    }
+
+    #tetris-next {
+      margin-top: 14px;
+      width: 96px;
+      height: 96px;
+    }
+
+    .tetris-actions,
+    .tetris-touch {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .tetris-actions button,
+    .tetris-touch button,
+    .tetris-overlay button {
+      border: 1px solid var(--border-light);
+      background: transparent;
+      color: var(--text-primary);
+      font: inherit;
+      padding: 10px 16px;
+      cursor: pointer;
+      transition: border-color 0.3s ease, color 0.3s ease;
+    }
+
+    .tetris-actions button:hover,
+    .tetris-touch button:hover,
+    .tetris-overlay button:hover {
+      border-color: var(--accent-yellow);
+      color: var(--accent-yellow);
+    }
+
+    .tetris-help {
+      margin: 0;
+      color: var(--text-secondary);
+      font-size: 0.92rem;
+      line-height: 1.8;
+    }
+
+    .hobbies-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 24px;
+    }
+
+    .hobby-card {
+      background: var(--glass-bg);
+      border: 1px solid var(--border-light);
+      backdrop-filter: blur(12px);
+      border-radius: 4px;
+      padding: 32px;
+      transition: transform 0.3s ease, border-color 0.3s ease, background-color 0.35s ease;
+    }
+
+    .hobby-card:hover {
+      transform: translateY(-8px);
+      border-color: rgba(255, 255, 255, 0.14);
+    }
+
+    .hobby-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      margin-bottom: 18px;
+      background: rgba(255, 255, 255, 0.04);
+      font-size: 1.25rem;
+    }
+
+    .hobby-card h3 {
+      margin: 0 0 10px;
+      font-size: 1.2rem;
+      font-weight: 500;
+    }
+
+    .hobby-card p {
+      margin: 0;
+      color: var(--text-secondary);
+      font-size: 0.96rem;
+    }
+
+    .article-list {
+      display: grid;
+    }
+
+    .article-switcher {
+      position: relative;
+    }
+
+    .article-list-view,
+    .article-detail-view {
+      scroll-margin-top: 112px;
+      transition: opacity 0.42s ease, transform 0.42s ease;
+    }
+
+    .article-detail-view {
+      display: none;
+      opacity: 0;
+      transform: translateY(18px);
+    }
+
+    .article-switcher.is-reading .article-list-view {
+      display: none;
+      opacity: 0;
+      transform: translateY(-18px);
+    }
+
+    .article-switcher.is-reading .article-detail-view {
+      display: block;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .article-switcher.is-reading .article-feature {
+      opacity: 1;
+      transform: none;
+      transition-delay: 0ms;
+    }
+
+    .article-feature {
+      margin-bottom: 48px;
+      padding: 36px;
+      border: 1px solid var(--border-light);
+      background: var(--glass-bg);
+      backdrop-filter: blur(14px);
+      scroll-margin-top: 112px;
+    }
+
+    .article-feature__meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 18px;
+      color: var(--text-secondary);
+      font-family: "Inter", system-ui, sans-serif;
+      font-size: 0.86rem;
+    }
+
+    .article-feature__title {
+      margin: 0 0 32px;
+      max-width: 900px;
+      font-family: "Noto Serif SC", serif;
+      font-size: clamp(2rem, 4vw, 3.8rem);
+      font-weight: 600;
+      line-height: 1.18;
+      letter-spacing: 0;
+    }
+
+    .article-feature__body {
+      max-width: 860px;
+      color: var(--text-secondary);
+      font-size: 1.02rem;
+      line-height: 2;
+    }
+
+    .article-feature__body h4,
+    .article-feature__body h5 {
+      color: var(--text-primary);
+      line-height: 1.45;
+      letter-spacing: 0;
+    }
+
+    .article-feature__body h4 {
+      margin: 48px 0 18px;
+      font-family: "Noto Serif SC", serif;
+      font-size: clamp(1.55rem, 3vw, 2.25rem);
+    }
+
+    .article-feature__body h5 {
+      margin: 32px 0 12px;
+      font-size: 1.16rem;
+      font-weight: 600;
+    }
+
+    .article-feature__body p {
+      margin: 0 0 12px;
+    }
+
+    .article-feature__body ul {
+      margin: 0 0 18px;
+      padding-left: 1.2rem;
+    }
+
+    .article-feature__body li {
+      margin: 6px 0;
+    }
+
+    .article-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0 0 32px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: var(--text-secondary);
+      font: inherit;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: color 0.3s ease;
+    }
+
+    .article-back .arrow {
+      transform: rotate(180deg);
+    }
+
+    .article-back:hover,
+    .article-back:focus-visible {
+      color: var(--accent-yellow);
+      outline: none;
+    }
+
+    .article-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      width: 100%;
+      padding: 28px 0;
+      border: 0;
+      border-bottom: 1px solid var(--border-light);
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 0.3s ease;
+    }
+
+    .article-item:hover {
+      border-color: rgba(247, 245, 250, 0.28);
+    }
+
+    .article-left {
+      min-width: 0;
+    }
+
+    .article-tag {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--text-secondary);
+      font-size: 0.78rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+    }
+
+    .article-title {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 500;
+    }
+
+    .article-item:hover .article-title {
+      color: var(--accent-yellow);
+    }
+
+    .article-right {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-shrink: 0;
+      color: var(--text-secondary);
+    }
+
+    .arrow {
+      display: inline-block;
+      transition: transform 0.3s ease, color 0.3s ease;
+    }
+
+    .article-item:hover .arrow {
+      transform: translateX(6px);
+      color: var(--text-primary);
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+
+    .reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .footer {
+      padding: 32px 0 48px;
+      color: var(--text-secondary);
+      font-size: 0.92rem;
+      text-align: center;
+    }
+
+    @keyframes scroll-line {
+      from {
+        transform: translateY(-48px);
+      }
+      to {
+        transform: translateY(48px);
+      }
+    }
+
+    @media (max-width: 1024px) {
+      .about-grid,
+      .works-grid,
+      .hobbies-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .section-head {
+        align-items: start;
+        flex-direction: column;
+      }
+
+      .section-note {
+        text-align: left;
+      }
+
+      .gallery-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .gallery-card--wide,
+      .gallery-card--tall,
+      .gallery-card--square,
+      .gallery-card--panorama {
+        grid-column: span 1;
+        margin-top: 0;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .site-nav__inner {
+        min-height: auto;
+        padding: 18px 0;
+        align-items: flex-end;
+        flex-direction: column;
+      }
+
+      .nav-links {
+        gap: 18px;
+      }
+
+      .theme-toggle {
+        width: 42px;
+        height: 42px;
+      }
+
+      .hero__content {
+        text-align: left;
+        width: min(100% - 40px, 980px);
+      }
+
+      .scroll-indicator {
+        bottom: 20px;
+      }
+
+      .container-wide,
+      .container-narrow {
+        width: min(100% - 32px, var(--container-wide));
+      }
+
+      .section {
+        padding: 96px 0;
+      }
+
+      .gallery-grid,
+      .works-grid,
+      .hobbies-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .tetris-panel {
+        padding: 24px;
+      }
+
+      .tetris-panel__head,
+      .tetris-game {
+        grid-template-columns: 1fr;
+      }
+
+      .tetris-panel__head {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .article-item {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .article-feature {
+        padding: 24px;
+      }
+
+      .article-right {
+        gap: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <nav class="site-nav" id="site-nav">
+      <div class="site-nav__inner">
+        <div class="nav-links">
+          <a class="nav-link" href="#about">关于我</a>
+          <a class="nav-link" href="#articles">深度文章</a>
+          <a class="nav-link" href="#ai-works">AI 作品</a>
+          <a class="nav-link" href="#photography">摄影集</a>
+          <a class="nav-link" href="#hobbies">爱好</a>
+          <button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false">
+            <span class="theme-toggle__icons" aria-hidden="true">
+              <svg class="theme-toggle__icon theme-toggle__sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="4"></circle>
+                <path d="M12 2v2.5M12 19.5V22M4.93 4.93l1.77 1.77M17.3 17.3l1.77 1.77M2 12h2.5M19.5 12H22M4.93 19.07l1.77-1.77M17.3 6.7l1.77-1.77"></path>
+              </svg>
+              <svg class="theme-toggle__icon theme-toggle__moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"></path>
+              </svg>
+            </span>
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <section class="hero" id="hero">
+      <div class="hero__bg" aria-hidden="true"></div>
+      <div class="hero__content">
+        <h1 class="hero__title reveal is-visible">
+          在技术与表达之间<br>
+          <span class="hero__title-accent">持续探索。</span>
+        </h1>
+        <p class="hero__lead reveal is-visible">
+          AI 学习者，现从事 AI 数据构建相关工作。<br>
+          这里记录生成式 AI、深度文章、影像表达，以及技术之外的生活观察。
+        </p>
+      </div>
+      <a class="scroll-indicator" href="#about" aria-label="滚动到关于我">
+        <span>Scroll</span>
+        <span class="scroll-indicator__line"></span>
+      </a>
+    </section>
+
+    <section class="section section--first" id="about">
+      <div class="container-narrow">
+        <p class="about-quote reveal">"The nature of what endures is the only track we follow."</p>
+        <div class="about-grid">
+          <div class="reveal">
+            <div class="profile-image">
+              <img src="https://images.unsplash.com/photo-1469474968028-56623f02e42e?q=80&w=800&auto=format&fit=crop" alt="风景图片一">
+              <img src="https://images.unsplash.com/photo-1472396961693-142e6e269027?q=80&w=800&auto=format&fit=crop" alt="风景图片二">
+            </div>
+            <div class="meta-list">
+              <div>
+                <span>From</span>
+                <strong>Guangdong, China</strong>
+              </div>
+              <div>
+                <span>Focus</span>
+                <strong>AI Data · Generative AI · Visual Expression</strong>
+              </div>
+              <div>
+                <span>Interests</span>
+                <strong>Photography · Hiking · Reading · Running · Films</strong>
+              </div>
+            </div>
+          </div>
+          <div class="about-copy reveal">
+            <h3>你好，我是郭泽鑫。</h3>
+            <p>目前从事 AI 数据构建相关工作，也是一名持续学习中的 AI 学习者。我关注生成式 AI、Prompt、数据与模型之间的协作关系，同时也在思考，技术如何参与创作与表达。</p>
+            <p>除了技术之外，我也喜欢阅读、跑步、爬山、拍照、听歌，以及有故事感的电影。这些看似无关的兴趣，某种程度上也影响着我理解世界的方式——它们让我保持观察、感受与思考。</p>
+            <p>这个网站会记录我的学习、实践与表达。这里会有关于 AI 的深度文章、生成式作品、摄影记录，以及一些关于生活与个人兴趣的分享。</p>
+            <p>我希望自己不仅只是使用技术，也能真正理解技术；不仅只是关注效率，也始终保留表达与审美。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="articles">
+      <div class="container-wide">
+        <div class="section-head reveal">
+          <div>
+            <span class="eyebrow" style="color: var(--accent-yellow);">Thoughts</span>
+            <h2 class="section-title">深度文章 <em>/ Articles</em></h2>
+          </div>
+        </div>
+
+        <div class="article-switcher" id="article-switcher">
+          <div class="article-list article-list-view">
+          <button class="article-item reveal" type="button" data-article-open="ai-worldview">
+            <div class="article-left">
+              <span class="article-tag">AI Reflection</span>
+              <h3 class="article-title">AI 没有直接改变人生，但它改变了我看待世界的方式</h3>
+            </div>
+            <div class="article-right">
+              <span>2026.05.27</span>
+              <span class="arrow">-&gt;</span>
+            </div>
+          </button>
+
+
+          <a class="article-item reveal" href="#articles">
+            <div class="article-left">
+              <span class="article-tag">AI Tech</span>
+              <h3 class="article-title">当大模型学会构图：AI 图像生成的控制逻辑</h3>
+            </div>
+            <div class="article-right">
+              <span>2026.04.12</span>
+              <span class="arrow">-></span>
+            </div>
+          </a>
+
+          <a class="article-item reveal" href="#articles">
+            <div class="article-left">
+              <span class="article-tag">Photography</span>
+              <h3 class="article-title">在 35mm 镜头下的京都：寻找失去的色彩</h3>
+            </div>
+            <div class="article-right">
+              <span>2026.02.28</span>
+              <span class="arrow">-></span>
+            </div>
+          </a>
+
+          <a class="article-item reveal" href="#articles">
+            <div class="article-left">
+              <span class="article-tag">Design</span>
+              <h3 class="article-title">极简主义在现代 Web 设计中的隐喻</h3>
+            </div>
+            <div class="article-right">
+              <span>2025.11.15</span>
+              <span class="arrow">-></span>
+            </div>
+          </a>
+          </div>
+          <div class="article-detail-view">
+            <article class="article-feature reveal">
+                <button class="article-back" type="button" data-article-back>
+                  <span class="arrow">-&gt;</span> 返回文章列表
+                </button>
+                <div class="article-feature__meta">
+                <span class="article-tag">AI Reflection</span>
+                <span>2026.05.27</span>
+              </div>
+              <h3 class="article-feature__title">AI 没有直接改变人生，但它改变了我看待世界的方式</h3>
+              <div class="article-feature__body">
+                <h4>前言：真正危险的，从来不是AI</h4>
+                <p>2023年之后，互联网行业开始出现一种很奇怪的气氛。</p>
+                <p>一边是狂热。</p>
+                <p>所有人都在讨论：</p>
+                <ul>
+                  <li>AI会替代什么岗位</li>
+                  <li>AI会重构什么行业</li>
+                  <li>AI会不会让普通人一夜翻身</li>
+                  <li>AI创业是不是下一波机会</li>
+                </ul>
+                <p>另一边则是更深层的焦虑。</p>
+                <p>很多人开始隐隐约约意识到：</p>
+                <p>这个时代，可能真的要变了。</p>
+                <p>而真正可怕的地方并不是AI会不会写代码、会不会做PPT、会不会生成视频。</p>
+                <p>真正危险的是：</p>
+                <p>有些人已经开始借助AI快速放大自己，而另一些人还停留在“围观AI”的阶段。</p>
+                <p>过去十几年，互联网行业最大的红利，本质上是“信息红利”。</p>
+                <p>会搜索的人，超过不会搜索的人。</p>
+                <p>会运营流量的人，超过不会运营流量的人。</p>
+                <p>会做产品的人，超过不会做产品的人。</p>
+                <p>但AI时代之后，事情开始变得不一样。</p>
+                <p>因为AI正在第一次大规模降低“能力门槛”。</p>
+                <p>以前需要团队、资源、经验、专业训练才能完成的事情，现在一个普通人也有机会开始尝试。</p>
+                <p>写代码、做产品、分析数据、做设计、做内容、做研究、搭建网站、开发工具……</p>
+                <p>很多原本离普通人很远的能力，正在被AI一点点拉近。</p>
+                <p>但问题也恰恰在这里。</p>
+                <p>当能力门槛开始下降之后，人与人之间真正的差距，反而会重新回到更底层的东西：</p>
+                <ul>
+                  <li>注意力</li>
+                  <li>学习能力</li>
+                  <li>行动力</li>
+                  <li>结构化思考</li>
+                  <li>长期主义</li>
+                  <li>情绪稳定</li>
+                </ul>
+                <p>AI没有直接改变人生。</p>
+                <p>但它第一次如此清晰地，让很多人看见了：</p>
+                <p>原来真正限制一个人的，很多时候并不是资源，而是认知。</p>
+                <p>这也是为什么，过去两年里，我越来越强烈地感受到：</p>
+                <p>AI改变的，不只是工作方式。</p>
+                <p>它更像是一面镜子。</p>
+                <p>它会把一个人的思维方式、行动能力、专注程度、学习习惯、甚至情绪状态全部放大。</p>
+                <p>而当你开始真正使用AI、理解AI、长期和AI协作之后，你会发现：</p>
+                <p>它最终改变的，其实是你看待世界的方式。</p>
+                <h4>第一章：AI最大的意义，不是替代人，而是降低“开始”的门槛</h4>
+                <p>过去很多年，互联网行业有一种非常隐性的门槛。</p>
+                <p>这种门槛不是学历。</p>
+                <p>也不是智商。</p>
+                <p>而是：</p>
+                <p>“做事情的能力”。</p>
+                <p>比如一个产品经理想做独立产品。</p>
+                <p>以前会遇到什么问题？</p>
+                <ul>
+                  <li>不会写代码</li>
+                  <li>找不到开发</li>
+                  <li>外包太贵</li>
+                  <li>没有设计师</li>
+                  <li>不会部署</li>
+                  <li>不会运营</li>
+                  <li>不知道怎么做数据分析</li>
+                </ul>
+                <p>最后很多想法都停留在“想法”阶段。</p>
+                <p>不是因为没有创意。</p>
+                <p>而是因为从想法到落地之间，有太多现实门槛。</p>
+                <p>但AI出现之后，这条路径第一次被明显缩短了。</p>
+                <p>现在一个普通产品经理，可以：</p>
+                <ul>
+                  <li>用Claude帮忙拆PRD</li>
+                  <li>用Cursor辅助开发</li>
+                  <li>用ChatGPT做调研</li>
+                  <li>用Midjourney做视觉</li>
+                  <li>用Notion AI整理知识</li>
+                  <li>用AI自动生成文案</li>
+                  <li>用AI快速验证MVP</li>
+                </ul>
+                <p>这意味着什么？</p>
+                <p>意味着：</p>
+                <p>很多事情终于可以“先做起来”。</p>
+                <p>而“开始”这件事，本身就非常重要。</p>
+                <p>因为过去很多人的问题，其实不是能力不够。</p>
+                <p>而是根本没有进入真实反馈循环。</p>
+                <p>你会发现很多人：</p>
+                <ul>
+                  <li>看了很多教程</li>
+                  <li>收藏了很多文章</li>
+                  <li>研究了很多案例</li>
+                  <li>学了很多课程</li>
+                </ul>
+                <p>但始终没有真正开始。</p>
+                <p>而AI的出现，本质上是在降低第一次行动的成本。</p>
+                <p>这件事的重要性，其实被很多人低估了。</p>
+                <p>因为真正改变人的，从来不是“知道”。</p>
+                <p>而是：</p>
+                <p>“开始做”。</p>
+                <p>一个真正开始做产品的人，会遇到：</p>
+                <ul>
+                  <li>用户问题</li>
+                  <li>Bug</li>
+                  <li>需求冲突</li>
+                  <li>数据波动</li>
+                  <li>转化问题</li>
+                  <li>情绪波动</li>
+                  <li>自我怀疑</li>
+                </ul>
+                <p>而这些东西，只有真实行动才能带来。</p>
+                <p>很多成长，本质上都来自真实反馈。</p>
+                <p>而不是停留在理论里。</p>
+                <p>AI最大的价值之一，就是让普通人第一次拥有了低成本进入真实世界的能力。</p>
+                <h4>第二章：AI时代之后，互联网行业真正值钱的能力变了</h4>
+                <p>过去互联网行业最值钱的能力是什么？</p>
+                <p>很多人会说：</p>
+                <ul>
+                  <li>技术</li>
+                  <li>流量</li>
+                  <li>资源</li>
+                  <li>运营</li>
+                  <li>融资</li>
+                </ul>
+                <p>这些当然重要。</p>
+                <p>但AI出现之后，一个非常明显的变化开始发生。</p>
+                <p>很多原本高门槛的能力，开始被逐渐平权。</p>
+                <p>比如：</p>
+                <p>过去会写基础代码的人，很稀缺。</p>
+                <p>现在大量基础开发工作，AI已经可以完成。</p>
+                <p>过去写一篇结构完整的文章，需要较强表达能力。</p>
+                <p>现在AI可以快速生成初稿。</p>
+                <p>过去做一个demo，需要完整团队。</p>
+                <p>现在一个人就能完成。</p>
+                <p>那未来什么能力会越来越重要？</p>
+                <p>我认为有四种。</p>
+                <h5>1.结构化思考能力</h5>
+                <p>AI最大的问题是什么？</p>
+                <p>很多人以为是幻觉。</p>
+                <p>其实不是。</p>
+                <p>真正的问题是：</p>
+                <p>AI不知道什么是“真正重要的东西”。</p>
+                <p>它擅长生成。</p>
+                <p>但它不擅长判断。</p>
+                <p>所以未来越来越重要的能力，不是“会不会用AI”。</p>
+                <p>而是：</p>
+                <p>你能不能把问题拆清楚。</p>
+                <p>很多人使用AI的方式是：</p>
+                <p>“帮我做一个产品。”</p>
+                <p>这种Prompt基本不会有好结果。</p>
+                <p>真正有效的人，会这样做：</p>
+                <ul>
+                  <li>用户是谁</li>
+                  <li>核心场景是什么</li>
+                  <li>最小MVP是什么</li>
+                  <li>哪个功能最重要</li>
+                  <li>用户为什么会留下</li>
+                  <li>哪一步最容易流失</li>
+                </ul>
+                <p>你会发现：</p>
+                <p>真正强的人，不是更会Prompt。</p>
+                <p>而是更会思考。</p>
+                <p>AI只是把这种差距放大了。</p>
+                <h5>2.判断力</h5>
+                <p>未来很多执行能力都会被AI降低门槛。</p>
+                <p>但判断力不会。</p>
+                <p>比如：</p>
+                <ul>
+                  <li>哪个方向值得做</li>
+                  <li>哪个需求不该做</li>
+                  <li>哪个功能优先级更高</li>
+                  <li>什么是真实用户需求</li>
+                  <li>什么只是伪需求</li>
+                </ul>
+                <p>这些东西，本质上来自长期经验。</p>
+                <p>来自：</p>
+                <ul>
+                  <li>用户理解</li>
+                  <li>行业理解</li>
+                  <li>场景理解</li>
+                  <li>商业理解</li>
+                </ul>
+                <p>AI可以生成100个方案。</p>
+                <p>但它无法替你决定：</p>
+                <p>到底哪个方向值得长期投入。</p>
+                <h5>3.专注力</h5>
+                <p>AI时代之后，一个很反直觉的现象是：</p>
+                <p>工具越强，专注力越重要。</p>
+                <p>因为AI会无限放大一个人的输入。</p>
+                <p>如果你的输入是混乱的。</p>
+                <p>输出只会更混乱。</p>
+                <p>很多人每天：</p>
+                <ul>
+                  <li>刷AI新闻</li>
+                  <li>看AI视频</li>
+                  <li>收藏AI工具</li>
+                  <li>研究AIPrompt</li>
+                </ul>
+                <p>看起来很努力。</p>
+                <p>但一年之后，什么都没留下。</p>
+                <p>因为注意力被彻底打散了。</p>
+                <p>真正成长快的人，往往反而更克制。</p>
+                <p>他们会长期围绕一件事情深挖。</p>
+                <p>而不是永远停留在“追热点”。</p>
+                <h5>4.行动力</h5>
+                <p>AI时代里，最大的差距可能不是智商。</p>
+                <p>而是：</p>
+                <p>谁更快进入真实世界。</p>
+                <p>很多人一直在“准备”。</p>
+                <p>但真正厉害的人已经开始：</p>
+                <ul>
+                  <li>上线产品</li>
+                  <li>接触用户</li>
+                  <li>做真实反馈</li>
+                  <li>迭代功能</li>
+                  <li>验证商业模式</li>
+                </ul>
+                <p>现实世界永远比想象更重要。</p>
+                <p>因为只有真实反馈，才能校正认知。</p>
+                <h4>第三章：AI正在重新定义“产品经理”这个职业</h4>
+                <p>过去几年，互联网行业里关于产品经理最大的焦虑之一就是：</p>
+                <p>AI会不会替代PM？</p>
+                <p>很多人担心：</p>
+                <p>既然AI都能写PRD、画原型、做分析了，那产品经理还有什么价值？</p>
+                <p>但真正进入AI协作之后，我反而越来越确定一件事：</p>
+                <p>AI不会消灭产品经理。</p>
+                <p>但它会淘汰一种PM。</p>
+                <p>那种：</p>
+                <ul>
+                  <li>只会写文档</li>
+                  <li>只会传需求</li>
+                  <li>只会开会</li>
+                  <li>只会跟排期</li>
+                  <li>缺乏真实用户理解</li>
+                </ul>
+                <p>的PM，未来会越来越危险。</p>
+                <p>因为这些工作，本质上属于“信息搬运”。</p>
+                <p>而AI天生擅长信息处理。</p>
+                <p>但另一类PM会越来越值钱。</p>
+                <p>那就是：</p>
+                <p>真正理解用户的人。</p>
+                <h5>产品经理的本质，从来不是“写PRD”</h5>
+                <p>很多人误解了产品经理。</p>
+                <p>以为PM的核心能力是：</p>
+                <ul>
+                  <li>写文档</li>
+                  <li>画流程图</li>
+                  <li>做需求池</li>
+                  <li>跟开发沟通</li>
+                </ul>
+                <p>但这些都只是工作形式。</p>
+                <p>产品经理真正重要的能力，其实是：</p>
+                <p>理解用户问题。</p>
+                <p>比如：</p>
+                <p>用户为什么会焦虑？</p>
+                <p>用户真正想解决的是什么？</p>
+                <p>用户嘴上说的需求，和真实需求是不是一回事？</p>
+                <p>为什么用户会流失？</p>
+                <p>为什么用户明明需要，但就是不用？</p>
+                <p>这些问题，本质上都不是技术问题。</p>
+                <p>而是：</p>
+                <p>人性问题。</p>
+                <p>AI能快速生成方案。</p>
+                <p>但它很难真正理解复杂的人类情绪。</p>
+                <p>这也是为什么，未来产品经理会越来越像：</p>
+                <p>“用户理解者”。</p>
+                <p>而不是“需求转述者”。</p>
+                <h5>AI会让PM更像“导演”</h5>
+                <p>过去产品经理很多时间花在：</p>
+                <ul>
+                  <li>沟通</li>
+                  <li>对⻬</li>
+                  <li>推动</li>
+                  <li>文档</li>
+                  <li>协调</li>
+                </ul>
+                <p>但AI时代之后，PM会越来越像导演。</p>
+                <p>什么意思？</p>
+                <p>导演未必会亲自拍电影里的每个部分。</p>
+                <p>但导演需要知道：</p>
+                <ul>
+                  <li>什么是核心表达</li>
+                  <li>什么是最重要的镜头</li>
+                  <li>节奏应该怎么推进</li>
+                  <li>用户最终会被什么打动</li>
+                </ul>
+                <p>未来PM也是一样。</p>
+                <p>AI会承担越来越多执行层工作。</p>
+                <p>但PM要负责：</p>
+                <ul>
+                  <li>用户洞察</li>
+                  <li>产品方向</li>
+                  <li>场景设计</li>
+                  <li>产品体验</li>
+                  <li>trade-off</li>
+                  <li>长期价值</li>
+                </ul>
+                <p>换句话说：</p>
+                <p>AI会降低“做产品”的门槛。</p>
+                <p>但不会降低“做好产品”的门槛。</p>
+                <h4>第四章：AI真正改变的，其实是普通人的“可能性”</h4>
+                <p>过去很多普通人，其实活在一种非常隐性的无力感里。</p>
+                <p>这种无力感来自什么？</p>
+                <p>来自：</p>
+                <p>“很多事情你知道很好，但你觉得自己做不到。”</p>
+                <p>比如：</p>
+                <ul>
+                  <li>做独立产品</li>
+                  <li>建立个人品牌</li>
+                  <li>学编程</li>
+                  <li>创业</li>
+                  <li>做内容</li>
+                  <li>学新领域</li>
+                </ul>
+                <p>很多人不是不想。</p>
+                <p>而是觉得：</p>
+                <p>“那是别人才能做到的事情。”</p>
+                <p>但AI出现之后，一个很大的变化开始发生。</p>
+                <p>普通人第一次发现：</p>
+                <p>原来很多能力并没有想象中那么遥远。</p>
+                <p>以前一个人想开发产品。</p>
+                <p>第一反应是：</p>
+                <p>“我不会技术。”</p>
+                <p>现在一个人会开始想：</p>
+                <p>“也许我可以试试。”</p>
+                <p>这种变化非常重要。</p>
+                <p>因为人生里很多限制，其实不是现实限制。</p>
+                <p>而是心理限制。</p>
+                <p>很多人最大的困境，从来不是能力不够。</p>
+                <p>而是长期认为：</p>
+                <p>“自己不配开始。”</p>
+                <p>而AI第一次让很多普通人重新建立了：</p>
+                <p>“我也许真的可以。”</p>
+                <p>这种感觉。</p>
+                <p>这种变化，比工具本身更重要。</p>
+                <h5>AI正在让“个人生产力”第一次被真正放大</h5>
+                <p>过去互联网行业一直有一句话：</p>
+                <p>“小团队也可以做大事情。”</p>
+                <p>但现实里，大多数时候仍然需要：</p>
+                <ul>
+                  <li>技术</li>
+                  <li>资金</li>
+                  <li>团队</li>
+                  <li>资源</li>
+                </ul>
+                <p>但AI之后，一个人能做的事情正在指数级增长。</p>
+                <p>比如现在很多独立开发者：</p>
+                <ul>
+                  <li>一个人做SaaS</li>
+                  <li>一个人做工具站</li>
+                  <li>一个人运营内容</li>
+                  <li>一个人完成MVP</li>
+                  <li>一个人管理海外产品</li>
+                </ul>
+                <p>AI本质上是在帮助普通人获得“杠杆”。</p>
+                <p>而互联网历史上，真正改变命运的东西，本质上都是杠杆。</p>
+                <p>搜索引擎是信息杠杆。</p>
+                <p>短视频是流量杠杆。</p>
+                <p>移动互联网是连接杠杆。</p>
+                <p>而AI更像是：</p>
+                <p>能力杠杆。</p>
+                <h4>第五章：AI时代最危险的人，不是不懂AI，而是“假装很努力的人”</h4>
+                <p>AI时代还有一个非常残酷的地方。</p>
+                <p>那就是：</p>
+                <p>“伪努力”会被无限放大。</p>
+                <p>过去很多人可以通过：</p>
+                <ul>
+                  <li>开会</li>
+                  <li>写周报</li>
+                  <li>做PPT</li>
+                  <li>形式化工作</li>
+                </ul>
+                <p>来制造“我很忙”的感觉。</p>
+                <p>但AI出现之后，很多低价值工作会越来越容易被替代。</p>
+                <p>于是一个问题开始变得越来越尖锐：</p>
+                <p>你到底有没有真正创造价值？</p>
+                <h5>AI会加速淘汰“低信息密度的人”</h5>
+                <p>未来很多岗位不一定会立刻消失。</p>
+                <p>但会出现一种情况：</p>
+                <p>同样的岗位，只需要更少的人。</p>
+                <p>因为AI已经可以帮助一个人完成过去三个人的工作。</p>
+                <p>那什么样的人会留下？</p>
+                <p>一定是：</p>
+                <ul>
+                  <li>理解业务的人</li>
+                  <li>理解用户的人</li>
+                  <li>能独立思考的人</li>
+                  <li>能解决真实问题的人</li>
+                </ul>
+                <p>而不是：</p>
+                <p>只会流程化工作的人。</p>
+                <p>很多人以为AI时代拼的是工具。</p>
+                <p>其实拼的是：</p>
+                <p>谁更接近真实问题。</p>
+                <h5>未来越来越值钱的，是“真实世界能力”</h5>
+                <p>什么叫真实世界能力？</p>
+                <p>比如：</p>
+                <ul>
+                  <li>和用户沟通</li>
+                  <li>发现问题</li>
+                  <li>做取舍</li>
+                  <li>承担责任</li>
+                  <li>推动事情落地</li>
+                  <li>长期迭代</li>
+                </ul>
+                <p>这些能力，短期内AI很难真正替代。</p>
+                <p>因为这些东西涉及复杂环境。</p>
+                <p>涉及真实人性。</p>
+                <p>涉及现实博弈。</p>
+                <p>而现实世界，永远比生成内容复杂得多。</p>
+                <h4>第六章：为什么很多人拥有AI，却依然没有改变人生？</h4>
+                <p>这是过去一年里，我观察到的一个非常明显的现象。</p>
+                <p>很多人：</p>
+                <ul>
+                  <li>用了ChatGPT</li>
+                  <li>开了Claude</li>
+                  <li>买了AI课程</li>
+                  <li>收藏了无数工具</li>
+                </ul>
+                <p>但生活几乎没有变化。</p>
+                <p>为什么？</p>
+                <p>因为真正阻碍一个人的，从来不只是工具。</p>
+                <p>而是：</p>
+                <p>认知结构。</p>
+                <h5>1.太多人停留在“消费AI”阶段</h5>
+                <p>很多人每天：</p>
+                <ul>
+                  <li>看AI新闻</li>
+                  <li>刷AI视频</li>
+                  <li>围观AI产品</li>
+                </ul>
+                <p>但从来没有真正用AI去解决自己的问题。</p>
+                <p>比如：</p>
+                <ul>
+                  <li>提升工作效率</li>
+                  <li>做副业</li>
+                  <li>学习技能</li>
+                  <li>搭建产品</li>
+                  <li>做内容输出</li>
+                </ul>
+                <p>他们对AI的关系，本质上还是“围观”。</p>
+                <p>而不是“协作”。</p>
+                <h5>2.很多人依然在等待“完美开始”</h5>
+                <p>这是更深层的问题。</p>
+                <p>很多人会想：</p>
+                <ul>
+                  <li>等我学完再开始</li>
+                  <li>等我准备好再行动</li>
+                  <li>等我更懂AI再做产品</li>
+                </ul>
+                <p>但现实是：</p>
+                <p>没有人会真正准备好。</p>
+                <p>真正的成长，永远发生在行动里。</p>
+                <p>很多东西只有做了之后，你才会理解。</p>
+                <p>比如：</p>
+                <ul>
+                  <li>用户为什么不用</li>
+                  <li>产品为什么没人留存</li>
+                  <li>为什么增长停滞</li>
+                  <li>为什么商业模式跑不通</li>
+                </ul>
+                <p>这些东西，不可能只靠看文章学会。</p>
+                <h5>3.情绪消耗正在成为最大的生产力黑洞</h5>
+                <p>现在很多人最大的问题不是懒。</p>
+                <p>而是：</p>
+                <p>长期被情绪消耗。</p>
+                <p>比如：</p>
+                <ul>
+                  <li>焦虑</li>
+                  <li>比较</li>
+                  <li>信息过载</li>
+                  <li>对未来恐惧</li>
+                  <li>害怕失败</li>
+                </ul>
+                <p>这些东西会不断侵蚀一个人的行动能力。</p>
+                <p>而AI时代最危险的地方就在于：</p>
+                <p>世界变化越来越快。</p>
+                <p>如果一个人长期停留在情绪内耗里，很容易彻底失去行动力。</p>
+                <p>所以未来一个越来越重要的能力其实是：</p>
+                <p>保持稳定。</p>
+                <p>稳定学习。</p>
+                <p>稳定行动。</p>
+                <p>稳定迭代。</p>
+                <p>长期来看，这种人会越来越强。</p>
+                <h4>第七章：AI没有改变世界运行规律，它只是把规律放大了</h4>
+                <p>很多人会觉得：</p>
+                <p>AI是一次彻底颠覆。</p>
+                <p>但我越来越觉得：</p>
+                <p>AI没有改变很多底层规律。</p>
+                <p>它只是把原来的规律放大了。</p>
+                <p>比如：</p>
+                <p>过去专注的人成长更快。</p>
+                <p>现在更快。</p>
+                <p>过去行动力强的人更容易成功。</p>
+                <p>现在更容易。</p>
+                <p>过去学习能力强的人更容易获得机会。</p>
+                <p>现在优势更大。</p>
+                <p>过去长期主义的人更容易积累复利。</p>
+                <p>现在复利更明显。</p>
+                <p>换句话说：</p>
+                <p>AI没有改变真正重要的东西。</p>
+                <p>真正重要的依然是：</p>
+                <ul>
+                  <li>专注</li>
+                  <li>学习</li>
+                  <li>行动</li>
+                  <li>长期主义</li>
+                  <li>真实能力</li>
+                </ul>
+                <p>只不过AI会把这些差距进一步拉开。</p>
+                <p>所以未来最危险的一件事，不是不会AI。</p>
+                <p>而是：</p>
+                <p>没有成长能力。</p>
+                <h4>第八章：普通人到底应该怎么用AI？</h4>
+                <p>聊了这么多，最后最重要的问题其实只有一个：</p>
+                <p>普通人到底应该怎么真正用AI？</p>
+                <p>我给几个非常现实的建议。</p>
+                <p>第一，不要一上来就研究“最厉害的AI”</p>
+                <p>很多人刚接触AI时，会陷入一种误区：</p>
+                <p>疯狂研究模型。</p>
+                <p>今天研究：</p>
+                <ul>
+                  <li>GPT-4.5</li>
+                  <li>Claude</li>
+                  <li>G em ini</li>
+                  <li>DeepSeek</li>
+                  <li>Agent</li>
+                  <li>MCP</li>
+                  <li>Workflow</li>
+                </ul>
+                <p>结果研究半年，什么都没做。</p>
+                <p>普通人真正重要的不是：</p>
+                <p>“懂最多AI名词。”</p>
+                <p>而是：</p>
+                <p>AI能不能帮你解决现实问题。</p>
+                <p>比如：</p>
+                <ul>
+                  <li>提高工作效率</li>
+                  <li>帮你学习</li>
+                  <li>帮你做内容</li>
+                  <li>帮你做副业</li>
+                  <li>帮你做产品</li>
+                </ul>
+                <p>不要一开始就沉迷工具。</p>
+                <p>先解决问题。</p>
+                <p>第二，先从“增强自己”开始</p>
+                <p>很多人总想着：</p>
+                <p>“AI能不能替我赚钱？”</p>
+                <p>但更现实的路径是：</p>
+                <p>先让AI放大你原本的能力。</p>
+                <p>比如：</p>
+                <p>如果你是产品经理。</p>
+                <p>就让AI帮你：</p>
+                <ul>
+                  <li>做调研</li>
+                  <li>写PRD</li>
+                  <li>分析用户</li>
+                  <li>快速验证想法</li>
+                  <li>搭建demo</li>
+                </ul>
+                <p>如果你是运营。</p>
+                <p>就让AI帮你：</p>
+                <ul>
+                  <li>写内容</li>
+                  <li>做数据分析</li>
+                  <li>做活动方案</li>
+                  <li>做用户洞察</li>
+                </ul>
+                <p>如果你是程序员。</p>
+                <p>就让AI帮你：</p>
+                <ul>
+                  <li>提升开发效率</li>
+                  <li>补测试</li>
+                  <li>查bug</li>
+                  <li>学习新技术</li>
+                </ul>
+                <p>AI最好的用法，不是幻想“一键成功”。</p>
+                <p>而是：</p>
+                <p>把你已经拥有的能力进一步放大。</p>
+                <p>第三，永远优先进入真实反馈循环</p>
+                <p>不要停留在：</p>
+                <ul>
+                  <li>想法</li>
+                  <li>收藏</li>
+                  <li>学习</li>
+                  <li>围观</li>
+                </ul>
+                <p>真正重要的是：</p>
+                <p>开始。</p>
+                <p>比如：</p>
+                <p>想做产品？</p>
+                <p>那就先做一个最小MVP。</p>
+                <p>想做内容？</p>
+                <p>那就先连续发30天。</p>
+                <p>想学AICoding？</p>
+                <p>那就先真正做一个小工具。</p>
+                <p>真实反馈永远比理论重要。</p>
+                <p>因为现实会快速暴露问题。</p>
+                <p>而问题，才是成长最快的入口。</p>
+                <p>第四，不要让AI取代你的思考</p>
+                <p>这是非常重要的一点。</p>
+                <p>现在很多人开始过度依赖AI。</p>
+                <p>写东西先问AI。</p>
+                <p>分析问题先问AI。</p>
+                <p>甚至人生选择也问AI。</p>
+                <p>长期来看，这是危险的。</p>
+                <p>因为AI最终只是工具。</p>
+                <p>而思考能力，才是一个人真正的核心资产。</p>
+                <p>真正正确的方式应该是：</p>
+                <p>让AI帮你扩展思考。</p>
+                <p>而不是替代思考。</p>
+                <p>第五，把AI当成“长期能力”，而不是短期热点</p>
+                <p>现在AI最大的问题之一是：</p>
+                <p>太多人把它当热点。</p>
+                <p>今天追Agent。</p>
+                <p>明天追Workflow。</p>
+                <p>后天追AI创业。</p>
+                <p>但真正重要的是：</p>
+                <p>长期建立AI协作能力。</p>
+                <p>未来很可能每个人都会拥有自己的AI工作流。</p>
+                <p>就像今天每个人都会使用搜索引擎、办公软件一样。</p>
+                <p>所以真正重要的不是：</p>
+                <p>“你有没有追上最新热点。”</p>
+                <p>而是：</p>
+                <p>你有没有持续建立自己的能力系统。</p>
+                <h4>结语：AI最终改变的，是一个人的“世界感”</h4>
+                <p>过去很长时间里，很多普通人其实都生活在一种“被动感”里。</p>
+                <p>觉得世界很大。</p>
+                <p>机会很远。</p>
+                <p>很多事情和自己无关。</p>
+                <p>但AI出现之后，一个很重要的变化开始发生。</p>
+                <p>越来越多人第一次意识到：</p>
+                <p>原来很多事情，自己真的可以开始尝试。</p>
+                <p>你可以学习。</p>
+                <p>可以创造。</p>
+                <p>可以表达。</p>
+                <p>可以开发产品。</p>
+                <p>可以建立自己的内容。</p>
+                <p>可以连接世界。</p>
+                <p>而这种“可能性”的重新打开，其实比工具本身更重要。</p>
+                <p>因为人生里很多真正的变化，往往都来自一个瞬间：</p>
+                <p>你第一次相信：</p>
+                <p>“也许我真的可以。”</p>
+                <p>AI没有直接改变人生。</p>
+                <p>但它改变了很多人看待世界的方式。</p>
+                <p>它让人第一次真正意识到：</p>
+                <p>人与人之间最大的差距，也许从来都不是天赋。</p>
+                <p>而是：</p>
+                <p>谁愿意持续学习。</p>
+                <p>谁愿意真正行动。</p>
+                <p>谁愿意在变化的时代里，重新开始。</p>
+                <p>而未来真正会被时代奖励的人，往往不是最聪明的人。</p>
+                <p>而是那些：</p>
+                <ul>
+                  <li>能持续学习</li>
+                  <li>能保持专注</li>
+                  <li>能长期行动</li>
+                  <li>能不断适应变化</li>
+                </ul>
+                <p>的人。</p>
+                <p>因为技术永远会变化。</p>
+                <p>工具永远会迭代。</p>
+                <p>但真正决定一个人能走多远的，始终还是：</p>
+                <p>他如何面对世界。</p>
+              </div>
+          </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="ai-works">
+      <div class="container-wide">
+        <div class="section-head reveal">
+          <div>
+            <span class="eyebrow" style="color: var(--accent-purple);">Generative AI</span>
+            <h2 class="section-title">AI 作品 <em>/ Generated Art</em></h2>
+          </div>
+        </div>
+
+        <div class="works-grid">
+          <article class="work-card reveal">
+            <div class="media media--regular">
+              <img src="https://images.unsplash.com/photo-1516321497487-e288fb19713f?q=80&w=1200&auto=format&fit=crop" alt="赛博朋克城市设定集">
+            </div>
+            <span class="work-category">Midjourney / Environment</span>
+            <h3>赛博朋克城市设定集</h3>
+            <p>利用 AI 探索未来高密度城市的垂直空间感与霓虹光影。</p>
+          </article>
+
+          <article class="work-card reveal">
+            <div class="media media--regular">
+              <img src="https://images.unsplash.com/photo-1518770660439-4636190af475?q=80&w=1200&auto=format&fit=crop" alt="梦幻自然生物图鉴">
+            </div>
+            <span class="work-category">Stable Diffusion / Concept Art</span>
+            <h3>梦幻自然生物图鉴</h3>
+            <p>结合有机形态与机械结构的超现实生物概念设计。</p>
+          </article>
+
+          <button class="work-card tetris-card reveal" type="button" id="open-tetris">
+            <div class="media media--regular">
+              <div class="tetris-preview" aria-hidden="true">
+                <div class="tetris-preview__grid">
+                  <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+                  <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+                  <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+                  <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+                  <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+                  <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+                  <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+                  <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+                </div>
+              </div>
+            </div>
+            <span class="work-category">Interactive Web Game</span>
+            <h3>AI Tetris / 俄罗斯方块</h3>
+            <p>一个由 AI 辅助完成的经典俄罗斯方块小游戏，展示交互式网页游戏开发能力。</p>
+          </button>
+        </div>
+
+        <div class="tetris-panel" id="tetris-panel">
+          <div class="tetris-panel__head">
+            <div>
+              <span class="eyebrow" style="color: var(--accent-yellow);">Playable Project</span>
+              <h3>AI Tetris / 俄罗斯方块</h3>
+            </div>
+            <button class="tetris-close" type="button" id="close-tetris">收起游戏</button>
+          </div>
+          <div class="tetris-game">
+            <div class="tetris-board-wrap">
+              <canvas id="tetris-board" width="300" height="600"></canvas>
+              <div class="tetris-overlay" id="tetris-overlay">
+                <div>
+                  <strong>Game Over</strong>
+                  <button type="button" data-tetris-action="restart">重新开始</button>
+                </div>
+              </div>
+            </div>
+            <div class="tetris-side">
+              <div class="tetris-stats">
+                <div class="tetris-stat"><span>Score</span><strong id="tetris-score">0</strong></div>
+                <div class="tetris-stat"><span>Best</span><strong id="tetris-best">0</strong></div>
+                <div class="tetris-stat"><span>Level</span><strong id="tetris-level">1</strong></div>
+                <div class="tetris-stat"><span>Lines</span><strong id="tetris-lines">0</strong></div>
+              </div>
+              <div class="tetris-next">
+                <span>Next</span>
+                <canvas id="tetris-next" width="96" height="96"></canvas>
+              </div>
+              <div class="tetris-actions">
+                <button type="button" data-tetris-action="start">开始</button>
+                <button type="button" data-tetris-action="pause">暂停</button>
+                <button type="button" data-tetris-action="restart">重新开始</button>
+              </div>
+              <div class="tetris-touch" aria-label="移动端控制">
+                <button type="button" data-tetris-action="left">←</button>
+                <button type="button" data-tetris-action="right">→</button>
+                <button type="button" data-tetris-action="rotate">↻</button>
+                <button type="button" data-tetris-action="down">↓</button>
+                <button type="button" data-tetris-action="drop">Drop</button>
+              </div>
+              <p class="tetris-help">键盘：← / → 移动，↑ 旋转，↓ 加速下落，Space 快速落下，P 暂停。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="photography">
+      <div class="container-wide">
+        <div class="section-head reveal">
+          <div>
+            <span class="eyebrow">Portfolio</span>
+            <h2 class="section-title">摄影集 <em>/ Photography</em></h2>
+          </div>
+          <p class="section-note">摄影与 AI 艺术的交织。真实与虚幻在这里不再有明确的界限。</p>
+        </div>
+
+        <div class="gallery-grid">
+          <a class="gallery-card gallery-card--wide reveal" href="#photography">
+            <div class="media media--wide">
+              <img src="https://images.unsplash.com/photo-1506744626753-1fa44df31c78?q=80&w=1200&auto=format&fit=crop" alt="冰岛落日">
+            </div>
+            <div class="card-meta">
+              <h3 class="card-title">冰岛落日 <small>/ 摄影</small></h3>
+              <span class="card-date">2025.10</span>
+            </div>
+          </a>
+
+          <a class="gallery-card gallery-card--tall reveal" href="#photography">
+            <div class="media media--tall">
+              <img src="https://images.unsplash.com/photo-1604079628040-94301bb21b91?q=80&w=1000&auto=format&fit=crop" alt="山地地形">
+            </div>
+            <div class="card-meta">
+              <h3 class="card-title">山地回声 <small>/ 摄影</small></h3>
+              <span class="card-date">2026.01</span>
+            </div>
+          </a>
+
+          <a class="gallery-card gallery-card--square reveal" href="#photography">
+            <div class="media media--square">
+              <img src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?q=80&w=1000&auto=format&fit=crop" alt="城市几何">
+            </div>
+            <div class="card-meta">
+              <h3 class="card-title">城市几何 <small>/ 摄影</small></h3>
+              <span class="card-date">2025.12</span>
+            </div>
+          </a>
+
+          <a class="gallery-card gallery-card--panorama reveal" href="#photography">
+            <div class="media media--panorama">
+              <img src="https://images.unsplash.com/photo-1519608487953-e999c86e7455?q=80&w=1600&auto=format&fit=crop" alt="夜空与地平线">
+            </div>
+            <div class="card-meta">
+              <h3 class="card-title">夜色地平线 <small>/ 摄影</small></h3>
+              <span class="card-date">2026.03</span>
+            </div>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="hobbies">
+      <div class="container-wide">
+        <div class="section-head reveal">
+          <div>
+            <span class="eyebrow">Interests</span>
+            <h2 class="section-title">生活切片 <em>/ Hobbies</em></h2>
+          </div>
+        </div>
+
+        <div class="hobbies-grid">
+          <article class="hobby-card reveal">
+            <div class="hobby-icon" style="color: var(--accent-orange);">C</div>
+            <h3>胶片冲洗</h3>
+            <p>享受在暗房里看着影像在药水中慢慢浮现的魔法时刻。</p>
+          </article>
+          <article class="hobby-card reveal">
+            <div class="hobby-icon" style="color: var(--accent-purple);">&lt;/&gt;</div>
+            <h3>独立游戏开发</h3>
+            <p>用代码和引擎构建微小的互动世界，偏爱像素风与叙事向。</p>
+          </article>
+          <article class="hobby-card reveal">
+            <div class="hobby-icon" style="color: var(--accent-yellow);">M</div>
+            <h3>徒步与野营</h3>
+            <p>逃离屏幕，走进森林和高山，在自然中重置感知系统。</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      Rational logic meets romantic perception.
+    </footer>
+  </div>
+
+  <script>
+    const nav = document.getElementById("site-nav");
+    const reveals = document.querySelectorAll(".reveal");
+    const themeToggle = document.getElementById("theme-toggle");
+    const articleSwitcher = document.getElementById("article-switcher");
+    const root = document.documentElement;
+    const mediaQuery = window.matchMedia("(prefers-color-scheme: light)");
+    let hasManualPreference = false;
+
+    const applyTheme = (theme) => {
+      root.setAttribute("data-theme", theme);
+      themeToggle.setAttribute("aria-pressed", String(theme === "light"));
+      themeToggle.setAttribute("aria-label", theme === "light" ? "切换到夜间模式" : "切换到白天模式");
+    };
+
+    const storedTheme = localStorage.getItem("personal-website-theme");
+    hasManualPreference = storedTheme === "light" || storedTheme === "dark";
+    const initialTheme = hasManualPreference ? storedTheme : (mediaQuery.matches ? "light" : "dark");
+    applyTheme(initialTheme);
+
+    const transitionTheme = (theme) => {
+      document.body.classList.add("theme-transitioning");
+      window.setTimeout(() => {
+        applyTheme(theme);
+      }, 120);
+      window.setTimeout(() => {
+        document.body.classList.remove("theme-transitioning");
+      }, 520);
+    };
+
+    const updateNav = () => {
+      if (window.scrollY > 48) {
+        nav.classList.add("is-scrolled");
+      } else {
+        nav.classList.remove("is-scrolled");
+      }
+    };
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-visible");
+        }
+      });
+    }, {
+      threshold: 0.12,
+      rootMargin: "0px 0px -10% 0px"
+    });
+
+    reveals.forEach((item, index) => {
+      if (!item.classList.contains("is-visible")) {
+        item.style.transitionDelay = `${Math.min(index * 40, 240)}ms`;
+      }
+      observer.observe(item);
+    });
+
+    updateNav();
+    window.addEventListener("scroll", updateNav, { passive: true });
+    themeToggle.addEventListener("click", () => {
+      const nextTheme = root.getAttribute("data-theme") === "light" ? "dark" : "light";
+      hasManualPreference = true;
+      transitionTheme(nextTheme);
+      localStorage.setItem("personal-website-theme", nextTheme);
+    });
+
+    articleSwitcher?.addEventListener("click", (event) => {
+      const openButton = event.target.closest("[data-article-open]");
+      const backButton = event.target.closest("[data-article-back]");
+
+      if (openButton) {
+        articleSwitcher.classList.add("is-reading");
+        window.requestAnimationFrame(() => {
+          articleSwitcher.querySelector(".article-feature")?.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+      }
+
+      if (backButton) {
+        articleSwitcher.classList.remove("is-reading");
+        window.requestAnimationFrame(() => {
+          articleSwitcher.querySelector(".article-list-view")?.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+      }
+    });
+
+    const handleSystemThemeChange = (event) => {
+      if (hasManualPreference) {
+        return;
+      }
+      transitionTheme(event.matches ? "light" : "dark");
+    };
+
+    if (typeof mediaQuery.addEventListener === "function") {
+      mediaQuery.addEventListener("change", handleSystemThemeChange);
+    } else if (typeof mediaQuery.addListener === "function") {
+      mediaQuery.addListener(handleSystemThemeChange);
+    }
+
+    (() => {
+      const panel = document.getElementById("tetris-panel");
+      const openButton = document.getElementById("open-tetris");
+      const closeButton = document.getElementById("close-tetris");
+      const canvas = document.getElementById("tetris-board");
+      const nextCanvas = document.getElementById("tetris-next");
+      if (!panel || !openButton || !canvas || !nextCanvas) return;
+
+      const ctx = canvas.getContext("2d");
+      const nextCtx = nextCanvas.getContext("2d");
+      const cols = 10;
+      const rows = 20;
+      const size = canvas.width / cols;
+      const pieces = {
+        I: [[1, 1, 1, 1]],
+        J: [[1, 0, 0], [1, 1, 1]],
+        L: [[0, 0, 1], [1, 1, 1]],
+        O: [[1, 1], [1, 1]],
+        S: [[0, 1, 1], [1, 1, 0]],
+        T: [[0, 1, 0], [1, 1, 1]],
+        Z: [[1, 1, 0], [0, 1, 1]]
+      };
+      const colors = { I: "#76e4f7", J: "#8b7cf6", L: "#ff9d5c", O: "#ffd479", S: "#7ddc91", T: "#c084fc", Z: "#ff6b81" };
+      let board;
+      let active;
+      let nextKey;
+      let score = 0;
+      let lines = 0;
+      let level = 1;
+      let best = Number(localStorage.getItem("ai-tetris-best") || 0);
+      let running = false;
+      let paused = false;
+      let gameOver = false;
+      let timer = null;
+
+      const randomKey = () => Object.keys(pieces)[Math.floor(Math.random() * Object.keys(pieces).length)];
+      const makeBoard = () => Array.from({ length: rows }, () => Array(cols).fill(null));
+      const makePiece = (key) => ({ key, shape: pieces[key], x: Math.floor(cols / 2) - Math.ceil(pieces[key][0].length / 2), y: 0 });
+      const rotateShape = (shape) => shape[0].map((_, col) => shape.map((row) => row[col]).reverse());
+      const collides = (piece, shape = piece.shape, x = piece.x, y = piece.y) => shape.some((row, r) => row.some((value, c) => {
+        if (!value) return false;
+        const nx = x + c;
+        const ny = y + r;
+        return nx < 0 || nx >= cols || ny >= rows || Boolean(board[ny]?.[nx]);
+      }));
+      const drawCell = (target, x, y, cellSize, color) => {
+        target.fillStyle = color || "rgba(255,255,255,0.025)";
+        target.fillRect(x * cellSize, y * cellSize, cellSize, cellSize);
+        target.strokeStyle = "rgba(255,255,255,0.055)";
+        target.strokeRect(x * cellSize, y * cellSize, cellSize, cellSize);
+      };
+      const updateStats = () => {
+        document.getElementById("tetris-score").textContent = score;
+        document.getElementById("tetris-best").textContent = best;
+        document.getElementById("tetris-level").textContent = level;
+        document.getElementById("tetris-lines").textContent = lines;
+      };
+      const drawNext = () => {
+        nextCtx.clearRect(0, 0, nextCanvas.width, nextCanvas.height);
+        nextCtx.fillStyle = "rgba(255,255,255,0.035)";
+        nextCtx.fillRect(0, 0, nextCanvas.width, nextCanvas.height);
+        const shape = pieces[nextKey];
+        const cell = 18;
+        const offsetX = Math.floor((nextCanvas.width - shape[0].length * cell) / 2);
+        const offsetY = Math.floor((nextCanvas.height - shape.length * cell) / 2);
+        shape.forEach((row, r) => row.forEach((value, c) => {
+          if (value) {
+            nextCtx.fillStyle = colors[nextKey];
+            nextCtx.fillRect(offsetX + c * cell, offsetY + r * cell, cell - 2, cell - 2);
+          }
+        }));
+      };
+      const draw = () => {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        board.forEach((row, y) => row.forEach((cell, x) => drawCell(ctx, x, y, size, cell)));
+        active.shape.forEach((row, r) => row.forEach((value, c) => {
+          if (value) drawCell(ctx, active.x + c, active.y + r, size, colors[active.key]);
+        }));
+        updateStats();
+        drawNext();
+      };
+      const lock = () => {
+        active.shape.forEach((row, r) => row.forEach((value, c) => {
+          if (value) board[active.y + r][active.x + c] = colors[active.key];
+        }));
+        const remaining = board.filter((row) => row.some((cell) => !cell));
+        const cleared = rows - remaining.length;
+        board = [...Array.from({ length: cleared }, () => Array(cols).fill(null)), ...remaining];
+        score += [0, 100, 300, 500, 800][cleared] * level + 10;
+        lines += cleared;
+        level = Math.floor(lines / 10) + 1;
+        best = Math.max(best, score);
+        localStorage.setItem("ai-tetris-best", String(best));
+        active = makePiece(nextKey);
+        nextKey = randomKey();
+        if (collides(active)) {
+          gameOver = true;
+          running = false;
+          document.getElementById("tetris-overlay").classList.add("is-visible");
+          window.clearInterval(timer);
+        }
+        draw();
+      };
+      const move = (dx, dy) => {
+        if (!running || paused || gameOver) return;
+        const next = { ...active, x: active.x + dx, y: active.y + dy };
+        if (!collides(next)) {
+          active = next;
+          draw();
+        } else if (dy > 0) {
+          lock();
+        }
+      };
+      const rotateActive = () => {
+        if (!running || paused || gameOver) return;
+        const shape = rotateShape(active.shape);
+        const kick = [0, -1, 1, -2, 2].find((offset) => !collides(active, shape, active.x + offset));
+        if (kick !== undefined) {
+          active = { ...active, shape, x: active.x + kick };
+          draw();
+        }
+      };
+      const hardDrop = () => {
+        if (!running || paused || gameOver) return;
+        while (!collides(active, active.shape, active.x, active.y + 1)) active.y += 1;
+        lock();
+      };
+      const tick = () => move(0, 1);
+      const schedule = () => {
+        window.clearInterval(timer);
+        timer = window.setInterval(tick, Math.max(120, 760 - (level - 1) * 70));
+      };
+      const restart = () => {
+        board = makeBoard();
+        active = makePiece(randomKey());
+        nextKey = randomKey();
+        score = 0;
+        lines = 0;
+        level = 1;
+        running = true;
+        paused = false;
+        gameOver = false;
+        document.getElementById("tetris-overlay").classList.remove("is-visible");
+        schedule();
+        draw();
+      };
+      board = makeBoard();
+      active = makePiece(randomKey());
+      nextKey = randomKey();
+      draw();
+
+      openButton.addEventListener("click", () => {
+        panel.classList.add("is-open");
+        panel.scrollIntoView({ behavior: "smooth", block: "start" });
+        if (!running && !gameOver) restart();
+      });
+      closeButton?.addEventListener("click", () => panel.classList.remove("is-open"));
+      document.addEventListener("keydown", (event) => {
+        if (!panel.classList.contains("is-open")) return;
+        if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", " "].includes(event.key)) event.preventDefault();
+        if (event.key === "ArrowLeft") move(-1, 0);
+        if (event.key === "ArrowRight") move(1, 0);
+        if (event.key === "ArrowDown") move(0, 1);
+        if (event.key === "ArrowUp") rotateActive();
+        if (event.key === " ") hardDrop();
+        if (event.key.toLowerCase() === "p" && running) paused = !paused;
+      });
+      document.querySelectorAll("[data-tetris-action]").forEach((button) => {
+        button.addEventListener("click", () => {
+          const action = button.getAttribute("data-tetris-action");
+          if (action === "start") {
+            if (!running || gameOver) restart();
+            else paused = false;
+          }
+          if (action === "pause" && running) paused = !paused;
+          if (action === "restart") restart();
+          if (action === "left") move(-1, 0);
+          if (action === "right") move(1, 0);
+          if (action === "rotate") rotateActive();
+          if (action === "down") move(0, 1);
+          if (action === "drop") hardDrop();
+        });
+      });
+      window.setInterval(() => {
+        if (running && !paused && !gameOver) schedule();
+      }, 1000);
+    })();
+  </script>
+</body>
+</html>
