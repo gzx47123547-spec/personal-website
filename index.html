@@ -5,6 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>光影与算法</title>
   <meta name="description" content="AI 学习者与摄影师的个人网站">
+  <script>
+    (() => {
+      try {
+        const storedTheme = localStorage.getItem("personal-website-theme");
+        document.documentElement.setAttribute("data-theme", storedTheme === "light" ? "light" : "dark");
+      } catch {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+    })();
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -73,6 +83,10 @@
       position: relative;
     }
 
+    body.intro-scroll-lock {
+      overflow: hidden;
+    }
+
     body::before {
       content: "";
       position: fixed;
@@ -119,6 +133,486 @@
 
     .page {
       min-height: 100vh;
+    }
+
+    .intro-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse at 76% 16%, rgba(45, 64, 93, 0.22), transparent 24%),
+        radial-gradient(circle at 18% 32%, rgba(37, 49, 70, 0.18), transparent 38%),
+        radial-gradient(circle at 74% 72%, rgba(20, 30, 48, 0.28), transparent 35%),
+        linear-gradient(180deg, rgba(1, 2, 5, 0.92), rgba(2, 5, 10, 0.98)),
+        linear-gradient(145deg, #000104 0%, #040910 46%, #07080c 100%);
+      color: #f4f4f4;
+      pointer-events: auto;
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+      transform-origin: center;
+      transition: opacity 560ms ease, transform 560ms cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: opacity, transform;
+      contain: layout paint style;
+    }
+
+    .intro-overlay::before,
+    .intro-overlay::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .intro-overlay::before {
+      opacity: 0.44;
+      background-image:
+        radial-gradient(circle, rgba(255, 255, 255, 0.56) 0 0.9px, transparent 1.6px),
+        radial-gradient(circle, rgba(210, 222, 238, 0.34) 0 1.1px, transparent 1.9px),
+        radial-gradient(circle, rgba(255, 255, 255, 0.2) 0 0.7px, transparent 1.4px),
+        radial-gradient(circle, rgba(175, 195, 224, 0.16) 0 1.5px, transparent 2.4px);
+      background-size: 154px 154px, 241px 241px, 351px 351px, 529px 529px;
+      background-position: 18px 24px, 84px 112px, 190px 42px, 260px 180px;
+      animation: intro-stars-float 2500ms ease-in-out both;
+    }
+
+    .intro-overlay::after {
+      opacity: 0.52;
+      background:
+        radial-gradient(circle at 50% 50%, transparent 0%, rgba(0, 0, 0, 0.2) 42%, rgba(0, 0, 0, 0.72) 82%),
+        linear-gradient(90deg, rgba(0, 0, 0, 0.46), transparent 18%, transparent 82%, rgba(0, 0, 0, 0.5)),
+        linear-gradient(180deg, rgba(0, 0, 0, 0.16), transparent 36%, rgba(0, 0, 0, 0.42));
+      animation: intro-quiet-pulse 2500ms ease-in-out both;
+    }
+
+    .intro-overlay--leaving,
+    .intro-overlay.is-leaving {
+      opacity: 0;
+      transform: translate3d(0, 0, 0) scale(1.015);
+      pointer-events: none;
+    }
+
+    .intro-overlay--leaving *,
+    .intro-overlay--leaving::before,
+    .intro-overlay--leaving::after,
+    .intro-overlay.is-leaving *,
+    .intro-overlay.is-leaving::before,
+    .intro-overlay.is-leaving::after {
+      animation-play-state: paused;
+    }
+
+    .intro-overlay__grain,
+    .intro-overlay__line,
+    .intro-overlay__milky,
+    .intro-overlay__stars {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .intro-overlay__milky {
+      opacity: 0.78;
+      background:
+        radial-gradient(circle at 57% 10%, rgba(210, 222, 240, 0.38) 0 1px, transparent 1.9px),
+        radial-gradient(circle at 63% 17%, rgba(210, 222, 240, 0.26) 0 1px, transparent 1.7px),
+        radial-gradient(circle at 69% 26%, rgba(210, 222, 240, 0.32) 0 1.2px, transparent 2.1px),
+        radial-gradient(circle at 60% 36%, rgba(210, 222, 240, 0.22) 0 0.9px, transparent 1.6px),
+        radial-gradient(circle at 73% 48%, rgba(210, 222, 240, 0.24) 0 1px, transparent 1.8px),
+        radial-gradient(ellipse at 64% 28%, rgba(74, 96, 128, 0.26), transparent 22%),
+        linear-gradient(108deg, transparent 37%, rgba(48, 67, 94, 0.2) 47%, rgba(80, 103, 135, 0.16) 54%, transparent 68%);
+      filter: none;
+      transform: rotate(-10deg) scale(1.18);
+      animation: intro-milky-drift 2500ms ease-in-out both;
+    }
+
+    .intro-overlay__stars,
+    .intro-overlay__stars::before,
+    .intro-overlay__stars::after {
+      width: 2px;
+      height: 2px;
+      border-radius: 50%;
+      background: rgba(240, 244, 250, 0.7);
+      box-shadow:
+        4vw 12vh rgba(255, 255, 255, 0.38), 8vw 38vh rgba(255, 255, 255, 0.24),
+        12vw 72vh rgba(255, 255, 255, 0.42), 17vw 21vh rgba(255, 255, 255, 0.18),
+        23vw 49vh rgba(255, 255, 255, 0.32), 28vw 16vh rgba(255, 255, 255, 0.44),
+        32vw 66vh rgba(255, 255, 255, 0.22), 37vw 29vh rgba(255, 255, 255, 0.36),
+        42vw 10vh rgba(255, 255, 255, 0.2), 47vw 58vh rgba(255, 255, 255, 0.45),
+        52vw 24vh rgba(255, 255, 255, 0.3), 56vw 76vh rgba(255, 255, 255, 0.22),
+        61vw 14vh rgba(255, 255, 255, 0.5), 66vw 41vh rgba(255, 255, 255, 0.26),
+        72vw 20vh rgba(255, 255, 255, 0.4), 77vw 62vh rgba(255, 255, 255, 0.2),
+        83vw 35vh rgba(255, 255, 255, 0.34), 88vw 11vh rgba(255, 255, 255, 0.52),
+        92vw 70vh rgba(255, 255, 255, 0.2), 96vw 44vh rgba(255, 255, 255, 0.38),
+        15vw 88vh rgba(255, 255, 255, 0.28), 34vw 84vh rgba(255, 255, 255, 0.18),
+        69vw 86vh rgba(255, 255, 255, 0.31), 90vw 91vh rgba(255, 255, 255, 0.23);
+      opacity: 0.9;
+      animation: intro-star-twinkle 2500ms ease-in-out both;
+    }
+
+    .intro-overlay__stars::before,
+    .intro-overlay__stars::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+    }
+
+    .intro-overlay__stars::before {
+      width: 1px;
+      height: 1px;
+      opacity: 0.78;
+      box-shadow:
+        6vw 24vh rgba(255, 255, 255, 0.24), 10vw 62vh rgba(255, 255, 255, 0.32),
+        18vw 10vh rgba(255, 255, 255, 0.38), 25vw 78vh rgba(255, 255, 255, 0.28),
+        31vw 38vh rgba(255, 255, 255, 0.22), 39vw 88vh rgba(255, 255, 255, 0.36),
+        44vw 18vh rgba(255, 255, 255, 0.26), 51vw 68vh rgba(255, 255, 255, 0.18),
+        57vw 33vh rgba(255, 255, 255, 0.32), 63vw 72vh rgba(255, 255, 255, 0.2),
+        68vw 9vh rgba(255, 255, 255, 0.42), 74vw 48vh rgba(255, 255, 255, 0.26),
+        81vw 82vh rgba(255, 255, 255, 0.24), 86vw 27vh rgba(255, 255, 255, 0.4),
+        94vw 18vh rgba(255, 255, 255, 0.3), 97vw 78vh rgba(255, 255, 255, 0.22);
+    }
+
+    .intro-overlay__stars::after {
+      width: 3px;
+      height: 3px;
+      opacity: 0.5;
+      filter: blur(0.2px);
+      box-shadow:
+        14vw 18vh rgba(255, 255, 255, 0.3), 35vw 44vh rgba(255, 255, 255, 0.24),
+        49vw 15vh rgba(255, 255, 255, 0.34), 59vw 51vh rgba(255, 255, 255, 0.22),
+        73vw 11vh rgba(255, 255, 255, 0.4), 84vw 57vh rgba(255, 255, 255, 0.24),
+        93vw 30vh rgba(255, 255, 255, 0.34);
+    }
+
+    .intro-overlay__grain {
+      opacity: 0.22;
+      background-image:
+        radial-gradient(circle at 20% 30%, rgba(255, 255, 255, 0.16) 0 1px, transparent 1px),
+        radial-gradient(circle at 72% 64%, rgba(255, 255, 255, 0.1) 0 1px, transparent 1px),
+        linear-gradient(90deg, transparent 0 10.2%, rgba(206, 218, 238, 0.08) 10.25% 10.32%, transparent 10.38% 100%),
+        linear-gradient(180deg, transparent 0 27.8%, rgba(206, 218, 238, 0.07) 27.85% 27.92%, transparent 28% 100%);
+      background-size: 136px 136px, 218px 218px, 100% 100%, 100% 100%;
+      animation: intro-breathe 2500ms ease-in-out both;
+    }
+
+    .intro-overlay__line {
+      top: 50%;
+      right: 27%;
+      bottom: auto;
+      left: 27%;
+      height: 1px;
+      opacity: 0.34;
+      background:
+        radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.92) 0 2px, rgba(143, 178, 210, 0.46) 3px, transparent 8px),
+        linear-gradient(90deg, transparent, rgba(118, 145, 176, 0.18), rgba(235, 240, 250, 0.74), rgba(118, 145, 176, 0.18), transparent);
+      box-shadow: 0 0 18px rgba(132, 169, 205, 0.18);
+      transform: translateY(80px) scaleX(0.34);
+      animation: intro-center-line 2500ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .intro-overlay__tech {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.42;
+      background:
+        repeating-radial-gradient(circle at 20% 46%, transparent 0 124px, rgba(214, 226, 244, 0.18) 125px 126px, transparent 127px 248px),
+        repeating-radial-gradient(circle at 82% 25%, transparent 0 72px, rgba(214, 226, 244, 0.12) 73px 74px, transparent 75px 144px),
+        linear-gradient(90deg, transparent 0 10.2%, rgba(205, 218, 238, 0.18) 10.25% 10.32%, transparent 10.38% 18.4%, rgba(205, 218, 238, 0.14) 18.45% 18.52%, transparent 18.58% 54%, rgba(205, 218, 238, 0.1) 54.04% 54.1%, transparent 54.16% 100%),
+        linear-gradient(180deg, transparent 0 8%, rgba(205, 218, 238, 0.12) 8.04% 8.12%, transparent 8.18% 30.8%, rgba(205, 218, 238, 0.12) 30.85% 30.94%, transparent 31% 76%, rgba(205, 218, 238, 0.08) 76.05% 76.12%, transparent 76.2% 100%),
+        radial-gradient(circle at 9% 15%, rgba(214, 226, 244, 0.28) 0 1px, transparent 2px),
+        radial-gradient(circle at 87% 70%, rgba(214, 226, 244, 0.28) 0 1px, transparent 2px),
+        radial-gradient(circle at 82% 80%, rgba(214, 226, 244, 0.22) 0 1px, transparent 2px),
+        radial-gradient(circle at 14% 78%, rgba(214, 226, 244, 0.2) 0 1px, transparent 2px),
+        linear-gradient(90deg, transparent 0 6%, rgba(205, 218, 238, 0.18) 6% 13%, transparent 13% 100%),
+        linear-gradient(90deg, transparent 0 82%, rgba(205, 218, 238, 0.16) 82% 92%, transparent 92% 100%),
+        radial-gradient(circle at 8% 14%, rgba(214, 226, 244, 0.2) 0 1px, transparent 2px),
+        radial-gradient(circle at 87% 70%, rgba(214, 226, 244, 0.18) 0 1px, transparent 2px),
+        repeating-linear-gradient(90deg, transparent 0 10px, rgba(210, 224, 244, 0.09) 10px 11px, transparent 11px 18px),
+        repeating-linear-gradient(0deg, transparent 0 10px, rgba(210, 224, 244, 0.06) 10px 11px, transparent 11px 18px),
+        radial-gradient(circle at 8% 14%, rgba(214, 226, 244, 0.2) 0 1px, transparent 2px),
+        radial-gradient(circle at 87% 70%, rgba(214, 226, 244, 0.18) 0 1px, transparent 2px);
+      mask-image: radial-gradient(circle at 50% 45%, black, rgba(0, 0, 0, 0.8) 58%, transparent 88%);
+      animation: intro-tech-drift 2500ms ease-in-out both;
+    }
+
+    .intro-overlay__terrain {
+      position: absolute;
+      right: -8%;
+      bottom: -14%;
+      left: -8%;
+      height: 44%;
+      pointer-events: none;
+      opacity: 0.5;
+      background:
+        linear-gradient(rgba(180, 198, 226, 0.24) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(180, 198, 226, 0.16) 1px, transparent 1px),
+        radial-gradient(ellipse at 50% 0%, rgba(137, 166, 205, 0.28), transparent 56%),
+        repeating-linear-gradient(170deg, transparent 0 24px, rgba(190, 210, 238, 0.08) 25px 26px, transparent 27px 46px);
+      background-size: 54px 19px, 54px 19px, 100% 100%, 100% 100%;
+      transform: perspective(520px) rotateX(66deg) translateY(22px);
+      transform-origin: bottom center;
+      mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.76), rgba(0, 0, 0, 0.36) 44%, transparent 84%);
+      animation: intro-terrain-rise 2500ms ease-out both;
+    }
+
+    .intro-overlay__content {
+      position: relative;
+      z-index: 1;
+      width: min(100% - 48px, 720px);
+      text-align: center;
+      transform: translateY(10px);
+    }
+
+    .intro-overlay__title {
+      position: relative;
+      display: inline-block;
+      margin: 0;
+      font-family: "Noto Serif SC", serif;
+      font-size: clamp(34px, 6vw, 78px);
+      font-weight: 400;
+      line-height: 1.2;
+      letter-spacing: 0;
+      color: rgba(225, 225, 228, 0.62);
+      text-shadow: 0 0 22px rgba(160, 174, 196, 0.13);
+      filter: blur(6px);
+      opacity: 0;
+      transform: translateY(8px);
+      animation: intro-title 1250ms cubic-bezier(0.22, 1, 0.36, 1) 120ms forwards;
+    }
+
+    .intro-overlay__title::after {
+      content: "";
+      position: absolute;
+      right: 12%;
+      bottom: -20px;
+      left: 12%;
+      height: 1px;
+      background:
+          radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.86) 0 2px, rgba(134, 171, 205, 0.34) 3px, transparent 8px),
+          linear-gradient(90deg, transparent, rgba(162, 184, 214, 0.4), rgba(224, 231, 244, 0.52), rgba(162, 184, 214, 0.4), transparent);
+      box-shadow: 0 0 22px rgba(152, 190, 226, 0.24);
+      opacity: 0;
+      transform: scaleX(0.35);
+      animation: intro-title-line 1000ms ease 520ms forwards;
+    }
+
+    .intro-overlay__subtitle {
+      margin: 22px 0 0;
+      font-family: "Inter", system-ui, sans-serif;
+      font-size: clamp(12px, 2.4vw, 15px);
+      font-weight: 400;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.48);
+      opacity: 0;
+      transform: translateY(6px);
+      animation: intro-subtitle 900ms ease 660ms forwards;
+    }
+
+    .intro-overlay__entering {
+      margin: clamp(86px, 11vh, 130px) 0 0;
+      font-family: "Inter", system-ui, sans-serif;
+      font-size: 11px;
+      letter-spacing: 0.52em;
+      color: rgba(236, 240, 247, 0.24);
+      opacity: 0;
+      animation: intro-entering 800ms ease 820ms forwards;
+    }
+
+    @keyframes intro-title {
+      to {
+        opacity: 1;
+        filter: blur(0);
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes intro-subtitle {
+      45%,
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes intro-entering {
+      to {
+        opacity: 1;
+      }
+    }
+
+    @keyframes intro-breathe {
+      0%,
+      100% {
+        transform: scale(1);
+        opacity: 0.12;
+      }
+      50% {
+        transform: scale(1.03);
+        opacity: 0.2;
+      }
+    }
+
+    @keyframes intro-stars-float {
+      0%,
+      100% {
+        opacity: 0.24;
+        transform: translate3d(0, 0, 0);
+      }
+      48% {
+        opacity: 0.38;
+        transform: translate3d(4px, -5px, 0);
+      }
+    }
+
+    @keyframes intro-quiet-pulse {
+      0%,
+      100% {
+        opacity: 0.14;
+      }
+      50% {
+        opacity: 0.23;
+      }
+    }
+
+    @keyframes intro-milky-drift {
+      0%,
+      100% {
+        opacity: 0.64;
+        transform: rotate(-10deg) scale(1.18) translate3d(0, 0, 0);
+      }
+      50% {
+        opacity: 0.84;
+        transform: rotate(-10deg) scale(1.2) translate3d(-10px, 6px, 0);
+      }
+    }
+
+    @keyframes intro-star-twinkle {
+      0%,
+      100% {
+        opacity: 0.52;
+      }
+      45% {
+        opacity: 0.82;
+      }
+    }
+
+    @keyframes intro-center-line {
+      0% {
+        opacity: 0;
+        transform: translateY(84px) scaleX(0.2);
+      }
+      45% {
+        opacity: 0.26;
+        transform: translateY(84px) scaleX(1);
+      }
+      100% {
+        opacity: 0.08;
+        transform: translateY(84px) scaleX(0.86);
+      }
+    }
+
+    @keyframes intro-title-line {
+      to {
+        opacity: 1;
+        transform: scaleX(1);
+      }
+    }
+
+    @keyframes intro-tech-drift {
+      0%,
+      100% {
+        opacity: 0.12;
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+      50% {
+        opacity: 0.26;
+        transform: translate3d(-3px, 2px, 0) scale(1.01);
+      }
+    }
+
+    @keyframes intro-terrain-rise {
+      0% {
+        opacity: 0;
+        transform: perspective(520px) rotateX(66deg) translateY(44px);
+      }
+      100% {
+        opacity: 0.5;
+        transform: perspective(520px) rotateX(66deg) translateY(22px);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .intro-overlay {
+        transition-duration: 260ms;
+      }
+
+      .intro-overlay__grain,
+      .intro-overlay__line,
+      .intro-overlay__milky,
+      .intro-overlay__stars,
+      .intro-overlay__stars::before,
+      .intro-overlay__stars::after,
+      .intro-overlay__tech,
+      .intro-overlay__terrain,
+      .intro-overlay::before,
+      .intro-overlay::after,
+      .intro-overlay__title::after,
+      .intro-overlay__title,
+      .intro-overlay__subtitle,
+      .intro-overlay__entering {
+        animation: none;
+      }
+
+      .intro-overlay__title,
+      .intro-overlay__subtitle,
+      .intro-overlay__entering {
+        opacity: 1;
+        filter: none;
+        transform: none;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .intro-overlay::before {
+        opacity: 0.38;
+        background-size: 184px 184px, 292px 292px, 420px 420px, 620px 620px;
+      }
+
+      .intro-overlay__tech {
+        opacity: 0.26;
+      }
+
+      .intro-overlay__terrain {
+        height: 24%;
+        opacity: 0.28;
+        background-size: 86px 32px, 86px 32px, 100% 100%;
+      }
+
+      .intro-overlay__line {
+        right: 14%;
+        left: 14%;
+        transform: translateY(76px) scaleX(0.34);
+      }
+
+      .intro-overlay__entering {
+        margin-top: 78px;
+        font-size: 9px;
+        letter-spacing: 0.38em;
+      }
+
+      .intro-overlay__milky {
+        opacity: 0.42;
+        transform: rotate(-10deg) scale(1.32);
+      }
+
+      .intro-overlay__stars::before,
+      .intro-overlay__stars::after {
+        opacity: 0.36;
+      }
     }
 
     .container-wide,
@@ -542,6 +1036,12 @@
       transition: transform 1.4s ease, opacity 0.5s ease;
     }
 
+    .media img.photo-crop {
+      height: 116%;
+      object-position: center top;
+      transform-origin: center top;
+    }
+
     .media::after {
       content: "";
       position: absolute;
@@ -881,6 +1381,37 @@
       font-size: 0.96rem;
     }
 
+    .hobby-photo-card {
+      display: block;
+      overflow: hidden;
+      border-radius: 4px;
+      background: var(--bg-secondary);
+    }
+
+    .hobby-photo-card--wide {
+      grid-column: span 2;
+      aspect-ratio: 16 / 9;
+    }
+
+    .hobby-photo-card--portrait {
+      aspect-ratio: 3 / 4;
+    }
+
+    .hobby-photo-card--square {
+      aspect-ratio: 1 / 1;
+    }
+
+    .hobby-photo-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 1.4s ease;
+    }
+
+    .hobby-photo-card:hover img {
+      transform: scale(1.05);
+    }
+
     .article-list {
       display: grid;
     }
@@ -1053,6 +1584,14 @@
       font-weight: 500;
     }
 
+    .article-summary {
+      max-width: 760px;
+      margin: 10px 0 0;
+      color: var(--text-secondary);
+      font-size: 0.96rem;
+      line-height: 1.8;
+    }
+
     .article-item:hover .article-title {
       color: var(--accent-yellow);
     }
@@ -1201,7 +1740,42 @@
     }
   </style>
 </head>
-<body>
+<body class="intro-scroll-lock">
+  <div class="intro-overlay" id="intro-overlay" aria-hidden="true">
+    <div class="intro-overlay__milky"></div>
+    <div class="intro-overlay__stars"></div>
+    <div class="intro-overlay__grain"></div>
+    <div class="intro-overlay__line"></div>
+    <div class="intro-overlay__tech"></div>
+    <div class="intro-overlay__terrain"></div>
+    <div class="intro-overlay__content">
+      <p class="intro-overlay__title">在技术与表达之间</p>
+      <p class="intro-overlay__subtitle">AI · Writing · Photography · Life</p>
+      <p class="intro-overlay__entering">ENTERING...</p>
+    </div>
+  </div>
+  <script>
+    (() => {
+      const overlay = document.getElementById("intro-overlay");
+      const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const unlock = () => document.body.classList.remove("intro-scroll-lock");
+
+      if (!overlay) {
+        overlay?.remove();
+        unlock();
+        return;
+      }
+
+      const holdTime = prefersReducedMotion ? 80 : 1900;
+      const fadeTime = prefersReducedMotion ? 220 : 560;
+
+      window.setTimeout(() => overlay.classList.add("is-leaving"), holdTime);
+      window.setTimeout(() => {
+        overlay.remove();
+        unlock();
+      }, holdTime + fadeTime);
+    })();
+  </script>
   <div class="page">
     <nav class="site-nav" id="site-nav">
       <div class="site-nav__inner">
@@ -1209,7 +1783,7 @@
           <a class="nav-link" href="#about">关于我</a>
           <a class="nav-link" href="#articles">深度文章</a>
           <a class="nav-link" href="#ai-works">AI 作品</a>
-          <a class="nav-link" href="#photography">摄影集</a>
+          <a class="nav-link" href="#photography">拍照集</a>
           <a class="nav-link" href="#hobbies">爱好</a>
           <button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false">
             <span class="theme-toggle__icons" aria-hidden="true">
@@ -1251,7 +1825,7 @@
           <div class="reveal">
             <div class="profile-image">
               <img src="https://images.unsplash.com/photo-1469474968028-56623f02e42e?q=80&w=800&auto=format&fit=crop" alt="风景图片一">
-              <img src="https://images.unsplash.com/photo-1472396961693-142e6e269027?q=80&w=800&auto=format&fit=crop" alt="风景图片二">
+              <img src="/images/profile-hover.jpg" alt="风景图片二">
             </div>
             <div class="meta-list">
               <div>
@@ -1283,7 +1857,7 @@
       <div class="container-wide">
         <div class="section-head reveal">
           <div>
-            <span class="eyebrow" style="color: var(--accent-yellow);">Thoughts</span>
+            <span class="eyebrow">Thoughts</span>
             <h2 class="section-title">深度文章 <em>/ Articles</em></h2>
           </div>
         </div>
@@ -1294,718 +1868,595 @@
             <div class="article-left">
               <span class="article-tag">AI Reflection</span>
               <h3 class="article-title">AI 没有直接改变人生，但它改变了我看待世界的方式</h3>
+              <p class="article-summary">当能力的门槛开始下降，人与人之间真正的差距，反而会重新回到更底层的东西：认知、专注、行动和长期主义。</p>
             </div>
             <div class="article-right">
-              <span>2026.05.27</span>
               <span class="arrow">-&gt;</span>
             </div>
           </button>
-
-
-          <a class="article-item reveal" href="#articles">
+          <button class="article-item reveal" type="button" data-article-open="ai-agent-knowledge-base">
             <div class="article-left">
-              <span class="article-tag">AI Tech</span>
-              <h3 class="article-title">当大模型学会构图：AI 图像生成的控制逻辑</h3>
+              <span class="article-tag">AI Product Thinking</span>
+              <h3 class="article-title">真正决定 AI Agent 效果的，不是模型，而是知识库</h3>
+              <p class="article-summary">当大模型逐渐成为基础设施，知识工程正在成为企业 AI 竞争的新战场。</p>
             </div>
             <div class="article-right">
-              <span>2026.04.12</span>
-              <span class="arrow">-></span>
+              <span class="arrow">-&gt;</span>
             </div>
-          </a>
-
-          <a class="article-item reveal" href="#articles">
-            <div class="article-left">
-              <span class="article-tag">Photography</span>
-              <h3 class="article-title">在 35mm 镜头下的京都：寻找失去的色彩</h3>
-            </div>
-            <div class="article-right">
-              <span>2026.02.28</span>
-              <span class="arrow">-></span>
-            </div>
-          </a>
-
-          <a class="article-item reveal" href="#articles">
-            <div class="article-left">
-              <span class="article-tag">Design</span>
-              <h3 class="article-title">极简主义在现代 Web 设计中的隐喻</h3>
-            </div>
-            <div class="article-right">
-              <span>2025.11.15</span>
-              <span class="arrow">-></span>
-            </div>
-          </a>
+          </button>
           </div>
+
           <div class="article-detail-view">
-            <article class="article-feature reveal">
-                <button class="article-back" type="button" data-article-back>
-                  <span class="arrow">-&gt;</span> 返回文章列表
-                </button>
-                <div class="article-feature__meta">
+            <article class="article-feature reveal" data-article-detail="ai-worldview" hidden>
+              <button class="article-back" type="button" data-article-back>
+                <span class="arrow">&lt;-</span>
+                返回文章列表
+              </button>
+              <div class="article-feature__meta">
                 <span class="article-tag">AI Reflection</span>
-                <span>2026.05.27</span>
               </div>
               <h3 class="article-feature__title">AI 没有直接改变人生，但它改变了我看待世界的方式</h3>
               <div class="article-feature__body">
                 <h4>前言：真正危险的，从来不是AI</h4>
-                <p>2023年之后，互联网行业开始出现一种很奇怪的气氛。</p>
-                <p>一边是狂热。</p>
-                <p>所有人都在讨论：</p>
+                <p>如果把过去二十年的互联网发展看作一场漫长的工业革命，那么AI或许是第一次让普通人直接感受到冲击的一次技术变革。</p>
+                <p>过去的新技术出现时，大多数人其实是旁观者。</p>
+                <p>互联网诞生时，普通人只是使用网页。</p>
+                <p>移动互联网兴起时，普通人只是下载App。</p>
+                <p>云计算、大数据出现时，更多也是企业层面的升级。</p>
+                <p>但AI不一样。</p>
+                <p>这一次，它直接出现在每个人的工作桌面上。</p>
+                <p>程序员开始用AI写代码。</p>
+                <p>设计师开始用AI出图。</p>
+                <p>运营开始用AI写方案。</p>
+                <p>产品经理开始用AI做原型、分析用户需求。</p>
+                <p>甚至很多从未接触过技术的人，也开始借助AI学习、创作、表达和创造。</p>
+                <p>于是很多人开始讨论：</p>
+                <p>AI会不会替代工作？</p>
+                <p>AI会不会改变行业？</p>
+                <p>AI会不会重新洗牌社会阶层？</p>
+                <p>这些问题当然重要。</p>
+                <p>但过去两年里，我越来越强烈地感受到：</p>
+                <p>AI真正改变的，或许并不是工作本身。</p>
+                <p>而是我们看待世界的方式。</p>
+                <p>它像一面镜子。</p>
+                <p>让我们第一次如此清晰地看见：</p>
+                <p>自己真正缺少的是什么。</p>
+                <h4>一、很多限制，其实从来都不是真实存在的</h4>
+                <p>小时候我们总觉得，厉害的人和普通人之间隔着一条无法跨越的鸿沟。</p>
+                <p>程序员能开发产品。</p>
+                <p>创业者能创造公司。</p>
+                <p>作家能写书。</p>
+                <p>设计师能做出漂亮的作品。</p>
+                <p>而自己似乎只是一个普通人。</p>
+                <p>这种感觉会伴随很多人成长。</p>
+                <p>久而久之，人们会默认接受一个观念：</p>
+                <p>有些事情本来就不属于自己。</p>
+                <p>但AI出现之后，这种观念第一次开始松动。</p>
+                <p>过去一个产品经理想验证一个想法。</p>
+                <p>需要：</p>
                 <ul>
-                  <li>AI会替代什么岗位</li>
-                  <li>AI会重构什么行业</li>
-                  <li>AI会不会让普通人一夜翻身</li>
-                  <li>AI创业是不是下一波机会</li>
+                  <li>找开发</li>
+                  <li>找设计</li>
+                  <li>写PRD</li>
+                  <li>沟通排期</li>
+                  <li>等待上线整个过程可能需要数周甚至数月。</li>
                 </ul>
-                <p>另一边则是更深层的焦虑。</p>
-                <p>很多人开始隐隐约约意识到：</p>
-                <p>这个时代，可能真的要变了。</p>
-                <p>而真正可怕的地方并不是AI会不会写代码、会不会做PPT、会不会生成视频。</p>
-                <p>真正危险的是：</p>
-                <p>有些人已经开始借助AI快速放大自己，而另一些人还停留在“围观AI”的阶段。</p>
-                <p>过去十几年，互联网行业最大的红利，本质上是“信息红利”。</p>
-                <p>会搜索的人，超过不会搜索的人。</p>
-                <p>会运营流量的人，超过不会运营流量的人。</p>
-                <p>会做产品的人，超过不会做产品的人。</p>
-                <p>但AI时代之后，事情开始变得不一样。</p>
-                <p>因为AI正在第一次大规模降低“能力门槛”。</p>
-                <p>以前需要团队、资源、经验、专业训练才能完成的事情，现在一个普通人也有机会开始尝试。</p>
-                <p>写代码、做产品、分析数据、做设计、做内容、做研究、搭建网站、开发工具……</p>
-                <p>很多原本离普通人很远的能力，正在被AI一点点拉近。</p>
-                <p>但问题也恰恰在这里。</p>
-                <p>当能力门槛开始下降之后，人与人之间真正的差距，反而会重新回到更底层的东西：</p>
+                <p>而现在。</p>
+                <p>一个人借助AI:</p>
                 <ul>
-                  <li>注意力</li>
-                  <li>学习能力</li>
-                  <li>行动力</li>
-                  <li>结构化思考</li>
-                  <li>长期主义</li>
-                  <li>情绪稳定</li>
+                  <li>可以快速生成产品方案</li>
+                  <li>可以搭建MVP</li>
+                  <li>可以完成基础开发</li>
+                  <li>可以设计界面</li>
+                  <li>可以分析用户反馈虽然远远谈不上完美。</li>
                 </ul>
-                <p>AI没有直接改变人生。</p>
-                <p>但它第一次如此清晰地，让很多人看见了：</p>
-                <p>原来真正限制一个人的，很多时候并不是资源，而是认知。</p>
-                <p>这也是为什么，过去两年里，我越来越强烈地感受到：</p>
-                <p>AI改变的，不只是工作方式。</p>
-                <p>它更像是一面镜子。</p>
-                <p>它会把一个人的思维方式、行动能力、专注程度、学习习惯、甚至情绪状态全部放大。</p>
-                <p>而当你开始真正使用AI、理解AI、长期和AI协作之后，你会发现：</p>
-                <p>它最终改变的，其实是你看待世界的方式。</p>
-                <h4>第一章：AI最大的意义，不是替代人，而是降低“开始”的门槛</h4>
-                <p>过去很多年，互联网行业有一种非常隐性的门槛。</p>
-                <p>这种门槛不是学历。</p>
-                <p>也不是智商。</p>
-                <p>而是：</p>
-                <p>“做事情的能力”。</p>
-                <p>比如一个产品经理想做独立产品。</p>
-                <p>以前会遇到什么问题？</p>
-                <ul>
-                  <li>不会写代码</li>
-                  <li>找不到开发</li>
-                  <li>外包太贵</li>
-                  <li>没有设计师</li>
-                  <li>不会部署</li>
-                  <li>不会运营</li>
-                  <li>不知道怎么做数据分析</li>
-                </ul>
-                <p>最后很多想法都停留在“想法”阶段。</p>
-                <p>不是因为没有创意。</p>
-                <p>而是因为从想法到落地之间，有太多现实门槛。</p>
-                <p>但AI出现之后，这条路径第一次被明显缩短了。</p>
-                <p>现在一个普通产品经理，可以：</p>
-                <ul>
-                  <li>用Claude帮忙拆PRD</li>
-                  <li>用Cursor辅助开发</li>
-                  <li>用ChatGPT做调研</li>
-                  <li>用Midjourney做视觉</li>
-                  <li>用Notion AI整理知识</li>
-                  <li>用AI自动生成文案</li>
-                  <li>用AI快速验证MVP</li>
-                </ul>
-                <p>这意味着什么？</p>
-                <p>意味着：</p>
-                <p>很多事情终于可以“先做起来”。</p>
-                <p>而“开始”这件事，本身就非常重要。</p>
-                <p>因为过去很多人的问题，其实不是能力不够。</p>
-                <p>而是根本没有进入真实反馈循环。</p>
-                <p>你会发现很多人：</p>
-                <ul>
-                  <li>看了很多教程</li>
-                  <li>收藏了很多文章</li>
-                  <li>研究了很多案例</li>
-                  <li>学了很多课程</li>
-                </ul>
-                <p>但始终没有真正开始。</p>
-                <p>而AI的出现，本质上是在降低第一次行动的成本。</p>
-                <p>这件事的重要性，其实被很多人低估了。</p>
-                <p>因为真正改变人的，从来不是“知道”。</p>
-                <p>而是：</p>
-                <p>“开始做”。</p>
-                <p>一个真正开始做产品的人，会遇到：</p>
-                <ul>
-                  <li>用户问题</li>
-                  <li>Bug</li>
-                  <li>需求冲突</li>
-                  <li>数据波动</li>
-                  <li>转化问题</li>
-                  <li>情绪波动</li>
-                  <li>自我怀疑</li>
-                </ul>
-                <p>而这些东西，只有真实行动才能带来。</p>
-                <p>很多成长，本质上都来自真实反馈。</p>
-                <p>而不是停留在理论里。</p>
-                <p>AI最大的价值之一，就是让普通人第一次拥有了低成本进入真实世界的能力。</p>
-                <h4>第二章：AI时代之后，互联网行业真正值钱的能力变了</h4>
-                <p>过去互联网行业最值钱的能力是什么？</p>
-                <p>很多人会说：</p>
-                <ul>
-                  <li>技术</li>
-                  <li>流量</li>
-                  <li>资源</li>
-                  <li>运营</li>
-                  <li>融资</li>
-                </ul>
-                <p>这些当然重要。</p>
-                <p>但AI出现之后，一个非常明显的变化开始发生。</p>
-                <p>很多原本高门槛的能力，开始被逐渐平权。</p>
-                <p>比如：</p>
-                <p>过去会写基础代码的人，很稀缺。</p>
-                <p>现在大量基础开发工作，AI已经可以完成。</p>
-                <p>过去写一篇结构完整的文章，需要较强表达能力。</p>
-                <p>现在AI可以快速生成初稿。</p>
-                <p>过去做一个demo，需要完整团队。</p>
-                <p>现在一个人就能完成。</p>
-                <p>那未来什么能力会越来越重要？</p>
-                <p>我认为有四种。</p>
-                <h5>1.结构化思考能力</h5>
-                <p>AI最大的问题是什么？</p>
-                <p>很多人以为是幻觉。</p>
-                <p>其实不是。</p>
-                <p>真正的问题是：</p>
-                <p>AI不知道什么是“真正重要的东西”。</p>
-                <p>它擅长生成。</p>
-                <p>但它不擅长判断。</p>
-                <p>所以未来越来越重要的能力，不是“会不会用AI”。</p>
-                <p>而是：</p>
-                <p>你能不能把问题拆清楚。</p>
-                <p>很多人使用AI的方式是：</p>
-                <p>“帮我做一个产品。”</p>
-                <p>这种Prompt基本不会有好结果。</p>
-                <p>真正有效的人，会这样做：</p>
+                <p>但至少能够开始。</p>
+                <p>很多时候，我们并不是输给了能力。</p>
+                <p>而是输给了开始之前的恐惧。</p>
+                <p>因为当一件事情看起来太难时，大脑会本能地选择放弃。</p>
+                <p>而AI最重要的价值之一，就是降低了第一次行动的成本。</p>
+                <p>它让很多原本停留在脑海里的想法，有机会进入现实世界。</p>
+                <h4>二、AI让我重新理解了“成长”</h4>
+                <p>过去很长时间里，我对成长的理解是：</p>
+                <p>学习更多知识。</p>
+                <p>掌握更多技能。</p>
+                <p>获得更多经验。</p>
+                <p>后来发现并不是这样。</p>
+                <p>真正的成长，往往发生在三个阶段。</p>
+                <h5>第一阶段：发现自己不知道</h5>
+                <p>年轻时最大的错觉之一是：</p>
+                <p>以为自己已经知道很多。</p>
+                <p>后来接触更多领域才发现：</p>
+                <p>自己不知道的东西远远超过知道的东西。</p>
+                <p>AI恰恰放大了这种感受。</p>
+                <p>因为你会发现：</p>
+                <p>原来一个问题可以有十种解决方案。</p>
+                <p>原来一个行业背后有如此复杂的逻辑。</p>
+                <p>原来自己过去很多认知只是局部视角。</p>
+                <p>成长的第一步，从来不是变强。</p>
+                <p>而是承认自己的局限。</p>
+                <h5>第二阶段：学会拆解问题</h5>
+                <p>过去遇到复杂问题时，我经常会产生一种无力感。</p>
+                <p>觉得：</p>
+                <p>这个太复杂了。</p>
+                <p>这个我做不到。</p>
+                <p>这个需要专业人士才能解决。</p>
+                <p>但后来发现：</p>
+                <p>绝大多数复杂问题，本质上都可以被拆解。</p>
+                <p>一个产品上线困难。</p>
+                <p>那就拆成：</p>
                 <ul>
                   <li>用户是谁</li>
-                  <li>核心场景是什么</li>
-                  <li>最小MVP是什么</li>
-                  <li>哪个功能最重要</li>
-                  <li>用户为什么会留下</li>
-                  <li>哪一步最容易流失</li>
+                  <li>场景是什么</li>
+                  <li>核心需求是什么</li>
+                  <li>MVP是什么一个职业发展迷茫。</li>
                 </ul>
-                <p>你会发现：</p>
-                <p>真正强的人，不是更会Prompt。</p>
-                <p>而是更会思考。</p>
-                <p>AI只是把这种差距放大了。</p>
-                <h5>2.判断力</h5>
-                <p>未来很多执行能力都会被AI降低门槛。</p>
-                <p>但判断力不会。</p>
-                <p>比如：</p>
+                <p>那就拆成：</p>
                 <ul>
-                  <li>哪个方向值得做</li>
-                  <li>哪个需求不该做</li>
-                  <li>哪个功能优先级更高</li>
-                  <li>什么是真实用户需求</li>
-                  <li>什么只是伪需求</li>
+                  <li>当前能力</li>
+                  <li>行业趋势</li>
+                  <li>缺口能力</li>
+                  <li>行动计划复杂并不可怕。</li>
                 </ul>
-                <p>这些东西，本质上来自长期经验。</p>
-                <p>来自：</p>
+                <p>真正可怕的是面对复杂时停止思考。</p>
+                <p>AI的出现让我更加确信：</p>
+                <p>很多问题之所以难，不是因为没有答案。</p>
+                <p>而是因为没有被拆开。</p>
+                <h5>第三阶段：行动比理解更重要</h5>
+                <p>很多人喜欢把时间花在理解上。</p>
+                <p>总觉得：</p>
+                <p>等我完全学会再开始。</p>
+                <p>等我准备好了再行动。</p>
+                <p>等我想清楚再尝试。</p>
+                <p>但现实并不会等待。</p>
+                <p>很多东西只有开始之后才能理解。</p>
+                <p>产品为什么没人用？</p>
+                <p>用户为什么流失？</p>
+                <p>商业模式为什么跑不通？</p>
+                <p>这些问题没有办法靠阅读解决。</p>
+                <p>必须进入真实世界。</p>
+                <p>真正的成长，永远来自反馈。</p>
+                <p>而不是来自幻想。</p>
+                <h4>三、AI正在重新定义人与人的差距</h4>
+                <p>很多人认为AI会缩小人与人的差距。</p>
+                <p>我恰恰认为：</p>
+                <p>AI会放大差距。</p>
+                <p>只是放大的方式与过去不同。</p>
+                <p>过去的差距主要来自：</p>
                 <ul>
-                  <li>用户理解</li>
-                  <li>行业理解</li>
-                  <li>场景理解</li>
-                  <li>商业理解</li>
-                </ul>
-                <p>AI可以生成100个方案。</p>
-                <p>但它无法替你决定：</p>
-                <p>到底哪个方向值得长期投入。</p>
-                <h5>3.专注力</h5>
-                <p>AI时代之后，一个很反直觉的现象是：</p>
-                <p>工具越强，专注力越重要。</p>
-                <p>因为AI会无限放大一个人的输入。</p>
-                <p>如果你的输入是混乱的。</p>
-                <p>输出只会更混乱。</p>
-                <p>很多人每天：</p>
-                <ul>
-                  <li>刷AI新闻</li>
-                  <li>看AI视频</li>
-                  <li>收藏AI工具</li>
-                  <li>研究AIPrompt</li>
-                </ul>
-                <p>看起来很努力。</p>
-                <p>但一年之后，什么都没留下。</p>
-                <p>因为注意力被彻底打散了。</p>
-                <p>真正成长快的人，往往反而更克制。</p>
-                <p>他们会长期围绕一件事情深挖。</p>
-                <p>而不是永远停留在“追热点”。</p>
-                <h5>4.行动力</h5>
-                <p>AI时代里，最大的差距可能不是智商。</p>
-                <p>而是：</p>
-                <p>谁更快进入真实世界。</p>
-                <p>很多人一直在“准备”。</p>
-                <p>但真正厉害的人已经开始：</p>
-                <ul>
-                  <li>上线产品</li>
-                  <li>接触用户</li>
-                  <li>做真实反馈</li>
-                  <li>迭代功能</li>
-                  <li>验证商业模式</li>
-                </ul>
-                <p>现实世界永远比想象更重要。</p>
-                <p>因为只有真实反馈，才能校正认知。</p>
-                <h4>第三章：AI正在重新定义“产品经理”这个职业</h4>
-                <p>过去几年，互联网行业里关于产品经理最大的焦虑之一就是：</p>
-                <p>AI会不会替代PM？</p>
-                <p>很多人担心：</p>
-                <p>既然AI都能写PRD、画原型、做分析了，那产品经理还有什么价值？</p>
-                <p>但真正进入AI协作之后，我反而越来越确定一件事：</p>
-                <p>AI不会消灭产品经理。</p>
-                <p>但它会淘汰一种PM。</p>
-                <p>那种：</p>
-                <ul>
-                  <li>只会写文档</li>
-                  <li>只会传需求</li>
-                  <li>只会开会</li>
-                  <li>只会跟排期</li>
-                  <li>缺乏真实用户理解</li>
-                </ul>
-                <p>的PM，未来会越来越危险。</p>
-                <p>因为这些工作，本质上属于“信息搬运”。</p>
-                <p>而AI天生擅长信息处理。</p>
-                <p>但另一类PM会越来越值钱。</p>
-                <p>那就是：</p>
-                <p>真正理解用户的人。</p>
-                <h5>产品经理的本质，从来不是“写PRD”</h5>
-                <p>很多人误解了产品经理。</p>
-                <p>以为PM的核心能力是：</p>
-                <ul>
-                  <li>写文档</li>
-                  <li>画流程图</li>
-                  <li>做需求池</li>
-                  <li>跟开发沟通</li>
-                </ul>
-                <p>但这些都只是工作形式。</p>
-                <p>产品经理真正重要的能力，其实是：</p>
-                <p>理解用户问题。</p>
-                <p>比如：</p>
-                <p>用户为什么会焦虑？</p>
-                <p>用户真正想解决的是什么？</p>
-                <p>用户嘴上说的需求，和真实需求是不是一回事？</p>
-                <p>为什么用户会流失？</p>
-                <p>为什么用户明明需要，但就是不用？</p>
-                <p>这些问题，本质上都不是技术问题。</p>
-                <p>而是：</p>
-                <p>人性问题。</p>
-                <p>AI能快速生成方案。</p>
-                <p>但它很难真正理解复杂的人类情绪。</p>
-                <p>这也是为什么，未来产品经理会越来越像：</p>
-                <p>“用户理解者”。</p>
-                <p>而不是“需求转述者”。</p>
-                <h5>AI会让PM更像“导演”</h5>
-                <p>过去产品经理很多时间花在：</p>
-                <ul>
-                  <li>沟通</li>
-                  <li>对⻬</li>
-                  <li>推动</li>
-                  <li>文档</li>
-                  <li>协调</li>
-                </ul>
-                <p>但AI时代之后，PM会越来越像导演。</p>
-                <p>什么意思？</p>
-                <p>导演未必会亲自拍电影里的每个部分。</p>
-                <p>但导演需要知道：</p>
-                <ul>
-                  <li>什么是核心表达</li>
-                  <li>什么是最重要的镜头</li>
-                  <li>节奏应该怎么推进</li>
-                  <li>用户最终会被什么打动</li>
-                </ul>
-                <p>未来PM也是一样。</p>
-                <p>AI会承担越来越多执行层工作。</p>
-                <p>但PM要负责：</p>
-                <ul>
-                  <li>用户洞察</li>
-                  <li>产品方向</li>
-                  <li>场景设计</li>
-                  <li>产品体验</li>
-                  <li>trade-off</li>
-                  <li>长期价值</li>
-                </ul>
-                <p>换句话说：</p>
-                <p>AI会降低“做产品”的门槛。</p>
-                <p>但不会降低“做好产品”的门槛。</p>
-                <h4>第四章：AI真正改变的，其实是普通人的“可能性”</h4>
-                <p>过去很多普通人，其实活在一种非常隐性的无力感里。</p>
-                <p>这种无力感来自什么？</p>
-                <p>来自：</p>
-                <p>“很多事情你知道很好，但你觉得自己做不到。”</p>
-                <p>比如：</p>
-                <ul>
-                  <li>做独立产品</li>
-                  <li>建立个人品牌</li>
-                  <li>学编程</li>
-                  <li>创业</li>
-                  <li>做内容</li>
-                  <li>学新领域</li>
-                </ul>
-                <p>很多人不是不想。</p>
-                <p>而是觉得：</p>
-                <p>“那是别人才能做到的事情。”</p>
-                <p>但AI出现之后，一个很大的变化开始发生。</p>
-                <p>普通人第一次发现：</p>
-                <p>原来很多能力并没有想象中那么遥远。</p>
-                <p>以前一个人想开发产品。</p>
-                <p>第一反应是：</p>
-                <p>“我不会技术。”</p>
-                <p>现在一个人会开始想：</p>
-                <p>“也许我可以试试。”</p>
-                <p>这种变化非常重要。</p>
-                <p>因为人生里很多限制，其实不是现实限制。</p>
-                <p>而是心理限制。</p>
-                <p>很多人最大的困境，从来不是能力不够。</p>
-                <p>而是长期认为：</p>
-                <p>“自己不配开始。”</p>
-                <p>而AI第一次让很多普通人重新建立了：</p>
-                <p>“我也许真的可以。”</p>
-                <p>这种感觉。</p>
-                <p>这种变化，比工具本身更重要。</p>
-                <h5>AI正在让“个人生产力”第一次被真正放大</h5>
-                <p>过去互联网行业一直有一句话：</p>
-                <p>“小团队也可以做大事情。”</p>
-                <p>但现实里，大多数时候仍然需要：</p>
-                <ul>
-                  <li>技术</li>
-                  <li>资金</li>
-                  <li>团队</li>
+                  <li>学历</li>
                   <li>资源</li>
+                  <li>信息差</li>
+                  <li>地域而未来的差距会越来越集中在几个能力上。</li>
                 </ul>
-                <p>但AI之后，一个人能做的事情正在指数级增长。</p>
-                <p>比如现在很多独立开发者：</p>
+                <h5>专注力</h5>
+                <p>这个时代最大的稀缺资源，不是信息。</p>
+                <p>而是注意力。</p>
+                <p>每天都有：</p>
                 <ul>
-                  <li>一个人做SaaS</li>
-                  <li>一个人做工具站</li>
-                  <li>一个人运营内容</li>
-                  <li>一个人完成MVP</li>
-                  <li>一个人管理海外产品</li>
+                  <li>新模型</li>
+                  <li>新工具</li>
+                  <li>新热点</li>
+                  <li>新观点很多人看起来很努力。</li>
                 </ul>
-                <p>AI本质上是在帮助普通人获得“杠杆”。</p>
-                <p>而互联网历史上，真正改变命运的东西，本质上都是杠杆。</p>
-                <p>搜索引擎是信息杠杆。</p>
-                <p>短视频是流量杠杆。</p>
-                <p>移动互联网是连接杠杆。</p>
-                <p>而AI更像是：</p>
-                <p>能力杠杆。</p>
-                <h4>第五章：AI时代最危险的人，不是不懂AI，而是“假装很努力的人”</h4>
-                <p>AI时代还有一个非常残酷的地方。</p>
-                <p>那就是：</p>
-                <p>“伪努力”会被无限放大。</p>
-                <p>过去很多人可以通过：</p>
+                <p>每天刷AI新闻。</p>
+                <p>收藏AI工具。</p>
+                <p>学习AI课程。</p>
+                <p>但一年之后回头看，却发现什么都没有留下。</p>
+                <p>因为注意力被彻底打散了。</p>
+                <p>真正成长快的人，往往不是信息最多的人。</p>
+                <p>而是最专注的人。</p>
+                <h5>判断力</h5>
+                <p>AI可以生成答案。</p>
+                <p>但不能替代判断。</p>
+                <p>用户说想要一个功能。</p>
+                <p>真的需要吗？</p>
+                <p>数据下降了。</p>
+                <p>真正原因是什么？</p>
+                <p>市场很热。</p>
+                <p>值得进入吗？</p>
+                <p>这些问题没有标准答案。</p>
+                <p>需要经验、理解和长期积累。</p>
+                <p>未来最值钱的能力之一，不是会用AI。</p>
+                <p>而是知道什么时候不应该相信AI。</p>
+                <h5>行动力</h5>
+                <p>AI 时代最大的红利，不属于最聪明的人。</p>
+                <p>而属于最快进入现实世界的人。</p>
+                <p>很多人仍然停留在：</p>
+                <p>学习。</p>
+                <p>准备。</p>
+                <p>研究。</p>
+                <p>围观。</p>
+                <p>而另一部分人已经：</p>
+                <p>上线产品。</p>
+                <p>接触用户。</p>
+                <p>获得反馈。</p>
+                <p>快速迭代。</p>
+                <p>现实世界永远是最好的老师。</p>
+                <h4>四、AI让我重新理解了“普通人”的力量</h4>
+                <p>过去很多人会觉得：</p>
+                <p>自己只是一个普通人。</p>
+                <p>没有资源。</p>
+                <p>没有背景。</p>
+                <p>没有团队。</p>
+                <p>所以很多事情与自己无关。</p>
+                <p>但AI的出现让我第一次强烈感受到：</p>
+                <p>普通人的创造力正在被重新释放。</p>
+                <p>以前开发一个工具需要团队。</p>
+                <p>现在一个人可以完成。</p>
+                <p>以前建立个人品牌需要大量成本。</p>
+                <p>现在一个人也可以持续输出内容。</p>
+                <p>以前学习新领域门槛很高。</p>
+                <p>现在知识获取速度被极大提升。</p>
+                <p>这并不意味着成功变得容易。</p>
+                <p>而是意味着：</p>
+                <p>尝试的成本变低了。</p>
+                <p>而尝试，本身就很重要。</p>
+                <p>因为人生最大的遗憾往往不是失败。</p>
+                <p>而是从未开始。</p>
+                <h4>五、AI 时代最危险的人，不是不懂AI的人</h4>
+                <p>很多人担心自己不会用AI。</p>
+                <p>其实这并不是最大的风险。</p>
+                <p>真正危险的是另一种人：</p>
+                <p>看起来一直很忙。</p>
+                <p>实际上从未行动。</p>
+                <p>他们每天：</p>
                 <ul>
-                  <li>开会</li>
-                  <li>写周报</li>
-                  <li>做PPT</li>
-                  <li>形式化工作</li>
+                  <li>关注热点</li>
+                  <li>收藏文章</li>
+                  <li>看课程</li>
+                  <li>研究趋势但从来没有真正创造任何东西。</li>
                 </ul>
-                <p>来制造“我很忙”的感觉。</p>
-                <p>但AI出现之后，很多低价值工作会越来越容易被替代。</p>
-                <p>于是一个问题开始变得越来越尖锐：</p>
-                <p>你到底有没有真正创造价值？</p>
-                <h5>AI会加速淘汰“低信息密度的人”</h5>
-                <p>未来很多岗位不一定会立刻消失。</p>
-                <p>但会出现一种情况：</p>
-                <p>同样的岗位，只需要更少的人。</p>
-                <p>因为AI已经可以帮助一个人完成过去三个人的工作。</p>
-                <p>那什么样的人会留下？</p>
-                <p>一定是：</p>
-                <ul>
-                  <li>理解业务的人</li>
-                  <li>理解用户的人</li>
-                  <li>能独立思考的人</li>
-                  <li>能解决真实问题的人</li>
-                </ul>
-                <p>而不是：</p>
-                <p>只会流程化工作的人。</p>
-                <p>很多人以为AI时代拼的是工具。</p>
-                <p>其实拼的是：</p>
-                <p>谁更接近真实问题。</p>
-                <h5>未来越来越值钱的，是“真实世界能力”</h5>
-                <p>什么叫真实世界能力？</p>
-                <p>比如：</p>
-                <ul>
-                  <li>和用户沟通</li>
-                  <li>发现问题</li>
-                  <li>做取舍</li>
-                  <li>承担责任</li>
-                  <li>推动事情落地</li>
-                  <li>长期迭代</li>
-                </ul>
-                <p>这些能力，短期内AI很难真正替代。</p>
-                <p>因为这些东西涉及复杂环境。</p>
-                <p>涉及真实人性。</p>
-                <p>涉及现实博弈。</p>
-                <p>而现实世界，永远比生成内容复杂得多。</p>
-                <h4>第六章：为什么很多人拥有AI，却依然没有改变人生？</h4>
-                <p>这是过去一年里，我观察到的一个非常明显的现象。</p>
-                <p>很多人：</p>
-                <ul>
-                  <li>用了ChatGPT</li>
-                  <li>开了Claude</li>
-                  <li>买了AI课程</li>
-                  <li>收藏了无数工具</li>
-                </ul>
-                <p>但生活几乎没有变化。</p>
-                <p>为什么？</p>
-                <p>因为真正阻碍一个人的，从来不只是工具。</p>
-                <p>而是：</p>
-                <p>认知结构。</p>
-                <h5>1.太多人停留在“消费AI”阶段</h5>
-                <p>很多人每天：</p>
-                <ul>
-                  <li>看AI新闻</li>
-                  <li>刷AI视频</li>
-                  <li>围观AI产品</li>
-                </ul>
-                <p>但从来没有真正用AI去解决自己的问题。</p>
-                <p>比如：</p>
-                <ul>
-                  <li>提升工作效率</li>
-                  <li>做副业</li>
-                  <li>学习技能</li>
-                  <li>搭建产品</li>
-                  <li>做内容输出</li>
-                </ul>
-                <p>他们对AI的关系，本质上还是“围观”。</p>
-                <p>而不是“协作”。</p>
-                <h5>2.很多人依然在等待“完美开始”</h5>
-                <p>这是更深层的问题。</p>
-                <p>很多人会想：</p>
-                <ul>
-                  <li>等我学完再开始</li>
-                  <li>等我准备好再行动</li>
-                  <li>等我更懂AI再做产品</li>
-                </ul>
-                <p>但现实是：</p>
-                <p>没有人会真正准备好。</p>
-                <p>真正的成长，永远发生在行动里。</p>
-                <p>很多东西只有做了之后，你才会理解。</p>
-                <p>比如：</p>
-                <ul>
-                  <li>用户为什么不用</li>
-                  <li>产品为什么没人留存</li>
-                  <li>为什么增长停滞</li>
-                  <li>为什么商业模式跑不通</li>
-                </ul>
-                <p>这些东西，不可能只靠看文章学会。</p>
-                <h5>3.情绪消耗正在成为最大的生产力黑洞</h5>
-                <p>现在很多人最大的问题不是懒。</p>
-                <p>而是：</p>
-                <p>长期被情绪消耗。</p>
-                <p>比如：</p>
-                <ul>
-                  <li>焦虑</li>
-                  <li>比较</li>
-                  <li>信息过载</li>
-                  <li>对未来恐惧</li>
-                  <li>害怕失败</li>
-                </ul>
-                <p>这些东西会不断侵蚀一个人的行动能力。</p>
-                <p>而AI时代最危险的地方就在于：</p>
-                <p>世界变化越来越快。</p>
-                <p>如果一个人长期停留在情绪内耗里，很容易彻底失去行动力。</p>
-                <p>所以未来一个越来越重要的能力其实是：</p>
-                <p>保持稳定。</p>
-                <p>稳定学习。</p>
-                <p>稳定行动。</p>
-                <p>稳定迭代。</p>
-                <p>长期来看，这种人会越来越强。</p>
-                <h4>第七章：AI没有改变世界运行规律，它只是把规律放大了</h4>
-                <p>很多人会觉得：</p>
-                <p>AI是一次彻底颠覆。</p>
+                <p>这种状态在AI 时代会越来越危险。</p>
+                <p>因为工具越来越强。</p>
+                <p>执行门槛越来越低。</p>
+                <p>最终大家会越来越关注一个问题：</p>
+                <p>你到底创造了什么价值？</p>
+                <p>你解决了什么问题？</p>
+                <p>你帮助了谁？</p>
+                <p>未来真正稀缺的，不是知识。</p>
+                <p>而是创造。</p>
+                <p>不是观点。</p>
+                <p>而是结果。</p>
+                <h4>六、AI没有改变世界运行的规律</h4>
+                <p>很多人觉得AI是一次颠覆。</p>
                 <p>但我越来越觉得：</p>
-                <p>AI没有改变很多底层规律。</p>
+                <p>AI并没有改变世界的底层规律。</p>
                 <p>它只是把原来的规律放大了。</p>
-                <p>比如：</p>
                 <p>过去专注的人成长更快。</p>
                 <p>现在更快。</p>
-                <p>过去行动力强的人更容易成功。</p>
-                <p>现在更容易。</p>
-                <p>过去学习能力强的人更容易获得机会。</p>
-                <p>现在优势更大。</p>
-                <p>过去长期主义的人更容易积累复利。</p>
+                <p>过去学习能力强的人机会更多。</p>
+                <p>现在更多。</p>
+                <p>过去长期主义的人积累复利。</p>
                 <p>现在复利更明显。</p>
-                <p>换句话说：</p>
-                <p>AI没有改变真正重要的东西。</p>
-                <p>真正重要的依然是：</p>
+                <p>过去行动力强的人更容易成功。</p>
+                <p>现在依然如此。</p>
+                <p>所以真正重要的东西其实从未改变：</p>
                 <ul>
-                  <li>专注</li>
-                  <li>学习</li>
-                  <li>行动</li>
-                  <li>长期主义</li>
-                  <li>真实能力</li>
+                  <li>保持学习</li>
+                  <li>保持专注</li>
+                  <li>保持行动</li>
+                  <li>保持长期主义技术会更新。</li>
                 </ul>
-                <p>只不过AI会把这些差距进一步拉开。</p>
-                <p>所以未来最危险的一件事，不是不会AI。</p>
-                <p>而是：</p>
-                <p>没有成长能力。</p>
-                <h4>第八章：普通人到底应该怎么用AI？</h4>
-                <p>聊了这么多，最后最重要的问题其实只有一个：</p>
-                <p>普通人到底应该怎么真正用AI？</p>
-                <p>我给几个非常现实的建议。</p>
-                <p>第一，不要一上来就研究“最厉害的AI”</p>
-                <p>很多人刚接触AI时，会陷入一种误区：</p>
-                <p>疯狂研究模型。</p>
-                <p>今天研究：</p>
+                <p>工具会迭代。</p>
+                <p>但这些底层能力不会过时。</p>
+                <h4>七、普通人应该如何真正使用AI?</h4>
+                <p>聊了这么多，最后还是要回到现实。</p>
+                <p>普通人到底应该怎么做？</p>
+                <h5>第一步：不要沉迷工具</h5>
+                <p>不要每天研究：</p>
                 <ul>
-                  <li>GPT-4.5</li>
-                  <li>Claude</li>
-                  <li>G em ini</li>
-                  <li>DeepSeek</li>
-                  <li>Agent</li>
-                  <li>MCP</li>
-                  <li>Workflow</li>
+                  <li>哪个模型更强</li>
+                  <li>哪个Prompt更厉害</li>
+                  <li>哪个Agent更先进先问自己：</li>
                 </ul>
-                <p>结果研究半年，什么都没做。</p>
-                <p>普通人真正重要的不是：</p>
-                <p>“懂最多AI名词。”</p>
-                <p>而是：</p>
-                <p>AI能不能帮你解决现实问题。</p>
-                <p>比如：</p>
-                <ul>
-                  <li>提高工作效率</li>
-                  <li>帮你学习</li>
-                  <li>帮你做内容</li>
-                  <li>帮你做副业</li>
-                  <li>帮你做产品</li>
-                </ul>
-                <p>不要一开始就沉迷工具。</p>
-                <p>先解决问题。</p>
-                <p>第二，先从“增强自己”开始</p>
-                <p>很多人总想着：</p>
-                <p>“AI能不能替我赚钱？”</p>
-                <p>但更现实的路径是：</p>
-                <p>先让AI放大你原本的能力。</p>
-                <p>比如：</p>
-                <p>如果你是产品经理。</p>
-                <p>就让AI帮你：</p>
-                <ul>
-                  <li>做调研</li>
-                  <li>写PRD</li>
-                  <li>分析用户</li>
-                  <li>快速验证想法</li>
-                  <li>搭建demo</li>
-                </ul>
-                <p>如果你是运营。</p>
-                <p>就让AI帮你：</p>
-                <ul>
-                  <li>写内容</li>
-                  <li>做数据分析</li>
-                  <li>做活动方案</li>
-                  <li>做用户洞察</li>
-                </ul>
-                <p>如果你是程序员。</p>
-                <p>就让AI帮你：</p>
-                <ul>
-                  <li>提升开发效率</li>
-                  <li>补测试</li>
-                  <li>查bug</li>
-                  <li>学习新技术</li>
-                </ul>
-                <p>AI最好的用法，不是幻想“一键成功”。</p>
-                <p>而是：</p>
-                <p>把你已经拥有的能力进一步放大。</p>
-                <p>第三，永远优先进入真实反馈循环</p>
-                <p>不要停留在：</p>
-                <ul>
-                  <li>想法</li>
-                  <li>收藏</li>
-                  <li>学习</li>
-                  <li>围观</li>
-                </ul>
+                <p>我有什么问题需要解决？</p>
+                <p>工具永远服务于问题。</p>
+                <p>不是反过来。</p>
+                <h5>第二步：把AI当成能力放大器</h5>
+                <p>不要幻想AI替你成功。</p>
+                <p>而是让AI放大你已有的能力。</p>
+                <p>如果你是产品经理：</p>
+                <p>让AI帮你调研、分析、验证。</p>
+                <p>如果你是运营：</p>
+                <p>让AI帮你创作、分析和复盘。</p>
+                <p>如果你是程序员：</p>
+                <p>让AI帮你提高开发效率。</p>
+                <p>AI最好的用法，不是代替自己。</p>
+                <p>而是增强自己。</p>
+                <h5>第三步：进入真实反馈循环</h5>
+                <p>不要停留在学习阶段。</p>
+                <p>想做产品，就做一个MVP。</p>
+                <p>想写内容，就连续输出30天。</p>
+                <p>想做副业，就真正上线一个项目。</p>
+                <p>反馈比知识重要。</p>
+                <p>行动比计划重要。</p>
+                <p>现实比想象重要。</p>
+                <h5>第四步：保留独立思考能力</h5>
+                <p>AI很聪明。</p>
+                <p>但它不是你的人生。</p>
+                <p>不要把所有问题都交给AI。</p>
+                <p>不要让AI替代你的判断。</p>
                 <p>真正重要的是：</p>
-                <p>开始。</p>
-                <p>比如：</p>
-                <p>想做产品？</p>
-                <p>那就先做一个最小MVP。</p>
-                <p>想做内容？</p>
-                <p>那就先连续发30天。</p>
-                <p>想学AICoding？</p>
-                <p>那就先真正做一个小工具。</p>
-                <p>真实反馈永远比理论重要。</p>
-                <p>因为现实会快速暴露问题。</p>
-                <p>而问题，才是成长最快的入口。</p>
-                <p>第四，不要让AI取代你的思考</p>
-                <p>这是非常重要的一点。</p>
-                <p>现在很多人开始过度依赖AI。</p>
-                <p>写东西先问AI。</p>
-                <p>分析问题先问AI。</p>
-                <p>甚至人生选择也问AI。</p>
-                <p>长期来看，这是危险的。</p>
-                <p>因为AI最终只是工具。</p>
-                <p>而思考能力，才是一个人真正的核心资产。</p>
-                <p>真正正确的方式应该是：</p>
-                <p>让AI帮你扩展思考。</p>
-                <p>而不是替代思考。</p>
-                <p>第五，把AI当成“长期能力”，而不是短期热点</p>
-                <p>现在AI最大的问题之一是：</p>
-                <p>太多人把它当热点。</p>
-                <p>今天追Agent。</p>
-                <p>明天追Workflow。</p>
-                <p>后天追AI创业。</p>
-                <p>但真正重要的是：</p>
-                <p>长期建立AI协作能力。</p>
-                <p>未来很可能每个人都会拥有自己的AI工作流。</p>
-                <p>就像今天每个人都会使用搜索引擎、办公软件一样。</p>
-                <p>所以真正重要的不是：</p>
-                <p>“你有没有追上最新热点。”</p>
-                <p>而是：</p>
-                <p>你有没有持续建立自己的能力系统。</p>
-                <h4>结语：AI最终改变的，是一个人的“世界感”</h4>
-                <p>过去很长时间里，很多普通人其实都生活在一种“被动感”里。</p>
-                <p>觉得世界很大。</p>
+                <p>让AI帮你思考更多可能性。</p>
+                <p>而不是替你做决定。</p>
+                <h4>结语：AI最终改变的，是一个人的世界感</h4>
+                <p>过去很长时间里，很多人都觉得：</p>
+                <p>世界很大。</p>
                 <p>机会很远。</p>
-                <p>很多事情和自己无关。</p>
-                <p>但AI出现之后，一个很重要的变化开始发生。</p>
-                <p>越来越多人第一次意识到：</p>
-                <p>原来很多事情，自己真的可以开始尝试。</p>
-                <p>你可以学习。</p>
-                <p>可以创造。</p>
-                <p>可以表达。</p>
-                <p>可以开发产品。</p>
-                <p>可以建立自己的内容。</p>
-                <p>可以连接世界。</p>
-                <p>而这种“可能性”的重新打开，其实比工具本身更重要。</p>
-                <p>因为人生里很多真正的变化，往往都来自一个瞬间：</p>
-                <p>你第一次相信：</p>
-                <p>“也许我真的可以。”</p>
+                <p>自己很普通。</p>
+                <p>很多事情与自己无关。</p>
+                <p>但AI的出现让我第一次产生了一种不同的感受。</p>
+                <p>原来很多事情，并没有想象中那么遥远。</p>
+                <p>原来普通人也可以创造产品。</p>
+                <p>原来一个人也可以连接世界。</p>
+                <p>原来很多限制，并不是现实的限制。</p>
+                <p>而是认知的限制。</p>
                 <p>AI没有直接改变人生。</p>
                 <p>但它改变了很多人看待世界的方式。</p>
-                <p>它让人第一次真正意识到：</p>
-                <p>人与人之间最大的差距，也许从来都不是天赋。</p>
+                <p>它让我们重新意识到：</p>
+                <p>人与人之间最大的差距，或许从来都不是天赋。</p>
                 <p>而是：</p>
                 <p>谁愿意持续学习。</p>
-                <p>谁愿意真正行动。</p>
-                <p>谁愿意在变化的时代里，重新开始。</p>
-                <p>而未来真正会被时代奖励的人，往往不是最聪明的人。</p>
-                <p>而是那些：</p>
-                <ul>
-                  <li>能持续学习</li>
-                  <li>能保持专注</li>
-                  <li>能长期行动</li>
-                  <li>能不断适应变化</li>
-                </ul>
-                <p>的人。</p>
-                <p>因为技术永远会变化。</p>
-                <p>工具永远会迭代。</p>
-                <p>但真正决定一个人能走多远的，始终还是：</p>
-                <p>他如何面对世界。</p>
+                <p>谁愿意保持专注。</p>
+                <p>谁愿意不断行动。</p>
+                <p>谁愿意在变化来临时，重新开始。</p>
+                <p>技术会继续进步。</p>
+                <p>工具会继续迭代。</p>
+                <p>但真正决定一个人能走多远的，始终不是工具本身。</p>
+                <p>而是当机会出现时，你是否愿意迈出第一步。</p>
               </div>
-          </article>
+            </article>
+            <article class="article-feature reveal" data-article-detail="ai-agent-knowledge-base" hidden>
+              <button class="article-back" type="button" data-article-back>
+                <span class="arrow">&lt;-</span>
+                返回文章列表
+              </button>
+              <div class="article-feature__meta">
+                <span class="article-tag">AI Product Thinking</span>
+              </div>
+              <h3 class="article-feature__title">真正决定 AI Agent 效果的，不是模型，而是知识库</h3>
+              <div class="article-feature__body">
+                <h4>引言：当所有人都在讨论模型时，真正的问题已经变了</h4>
+                <p>过去两年,AI 行业最热闹的话题几乎都围绕着模型展开。</p>
+                <p>GPT-4、Claude、Gemini、DeepSeek、Qwen......</p>
+                <p>每隔一段时间，就会有新的排行榜出现。</p>
+                <p>行业讨论的重点似乎永远都是：</p>
+                <ul>
+                  <li>谁的参数更多</li>
+                  <li>谁的推理更强</li>
+                  <li>谁的上下文更长</li>
+                  <li>谁的跑分更高仿佛企业AI 项目成功与否，只取决于接入了哪个模型。</li>
+                </ul>
+                <p>但如果你真正参与过企业级AI 项目，你会发现一个有趣的现象。</p>
+                <p>很多项目花费数十万甚至数百万元预算，引入最先进的大模型，却依然无法解决最基础的业务问题。</p>
+                <p>用户抱怨回答不准确。</p>
+                <p>业务部门不敢开放使用。</p>
+                <p>客服团队不愿意替换原有流程。</p>
+                <p>项目上线几个月后逐渐失去关注。</p>
+                <p>而与此同时，另一些看起来并不起眼的项目，却能够持续创造价值。</p>
+                <p>它们使用的未必是最先进的模型。</p>
+                <p>但用户愿意使用。</p>
+                <p>业务愿意接入。</p>
+                <p>管理层愿意继续投入。</p>
+                <p>差距到底来自哪里？</p>
+                <p>过去一年，我参与和观察了多个企业AI 项目后，越来越确信一个判断：</p>
+                <p>未来企业AI的竞争核心，不是模型竞争，而是知识竞争。</p>
+                <p>更准确地说，是知识工程竞争。</p>
+                <p>而知识库，则是整个AI Agent体系最容易被忽视，却又最关键的基础设施。</p>
+                <h4>一、大模型很聪明，但它不了解你的业务</h4>
+                <p>很多人对大模型存在一个天然误解。</p>
+                <p>他们认为：</p>
+                <p>既然模型已经学过互联网海量知识，那么企业内部的问题也应该能够回答。</p>
+                <p>事实上并非如此。</p>
+                <p>假设你是一家互联网公司的客服负责人。</p>
+                <p>用户询问：</p>
+                <p>我的会员权益有哪些？</p>
+                <p>对于这个问题，大模型能够理解：</p>
+                <ul>
+                  <li>什么是会员</li>
+                  <li>什么是权益</li>
+                  <li>互联网产品通常有哪些会员体系但它不知道：</li>
+                  <li>你的会员体系是什么</li>
+                  <li>哪些权益已经调整</li>
+                  <li>哪些活动已经结束</li>
+                  <li>哪些规则昨天刚刚更新这些信息从未进入模型训练数据。</li>
+                </ul>
+                <p>因此模型只能依靠概率进行推测。</p>
+                <p>问题在于：</p>
+                <p>企业业务并不允许推测。</p>
+                <p>搜索引擎猜错一次，用户换个页面。</p>
+                <p>企业客服猜错一次，可能直接产生投诉。</p>
+                <p>金融场景猜错一次，可能产生合规问题。</p>
+                <p>医疗场景猜错一次，后果更加严重。</p>
+                <p>这也是为什么很多企业发现：</p>
+                <p>模型越来越强，业务效果却没有同步提升。</p>
+                <p>因为模型解决的是理解问题的能力。</p>
+                <p>而企业真正缺少的是业务知识。</p>
+                <h4>二、为什么越来越多企业开始重视知识库</h4>
+                <p>如果把AI Agent比作一个新员工。</p>
+                <p>那么大模型负责的是：</p>
+                <ul>
+                  <li>语言能力</li>
+                  <li>理解能力</li>
+                  <li>推理能力而知识库负责的是：</li>
+                  <li>企业制度</li>
+                  <li>产品规则</li>
+                  <li>服务流程</li>
+                  <li>历史经验一个员工再聪明。</li>
+                </ul>
+                <p>如果不了解公司业务。</p>
+                <p>也无法独立完成工作。</p>
+                <p>现实中的培训过程，本质上就是知识传递。</p>
+                <p>企业AI同样如此。</p>
+                <p>过去很多项目的建设思路是：</p>
+                <p>把模型接进来。</p>
+                <p>写几个Prompt。</p>
+                <p>然后希望它自动学会业务。</p>
+                <p>结果发现效果远远低于预期。</p>
+                <p>原因很简单。</p>
+                <p>模型没有学习业务知识。</p>
+                <p>它只是在猜。</p>
+                <p>而知识库的作用，就是把企业真实知识提供给模型。</p>
+                <p>让模型不再依赖猜测。</p>
+                <p>而是基于事实回答。</p>
+                <h4>三、RAG为什么成为企业AI的事实标准</h4>
+                <p>过去一年，几乎所有企业AI 项目都会提到一个词：</p>
+                <p>RAG。</p>
+                <p>Retrieval-Augmented Generation。</p>
+                <p>检索增强生成。</p>
+                <p>名字听起来复杂。</p>
+                <p>本质其实非常简单。</p>
+                <p>传统模式：</p>
+                <p>用户提问 → 模型直接回答RAG模式：</p>
+                <p>用户提问 → 检索知识库 → 模型生成答案区别在于：</p>
+                <p>回答之前先查资料。</p>
+                <p>这其实更符合现实世界中的工作方式。</p>
+                <p>优秀员工遇到复杂问题时不会立刻回答。</p>
+                <p>而是：</p>
+                <ul>
+                  <li>查询制度</li>
+                  <li>阅读文档</li>
+                  <li>核实数据然后再给出结果。</li>
+                </ul>
+                <p>RAG让AI获得了同样的能力。</p>
+                <p>企业开始广泛采用RAG,并不是因为它先进。</p>
+                <p>而是因为它符合业务需求。</p>
+                <p>因为企业最关心的不是模型有多聪明。</p>
+                <p>而是答案是否准确。</p>
+                <h4>四、真正拉开差距的，是知识工程</h4>
+                <p>很多企业认为：</p>
+                <p>做知识库就是把文档导进去。</p>
+                <p>实际上这只是开始。</p>
+                <p>决定最终效果的，并不是知识库有没有。</p>
+                <p>而是知识库质量如何。</p>
+                <p>一个高质量知识库通常包含四个环节。</p>
+                <h5>第一层：知识采集</h5>
+                <p>业务知识分散在各种地方。</p>
+                <p>例如：</p>
+                <ul>
+                  <li>产品文档</li>
+                  <li>培训资料</li>
+                  <li>FAQ</li>
+                  <li>工单记录</li>
+                  <li>运营规则首先要完成统一整理。</li>
+                </ul>
+                <h5>第二层：知识清洗</h5>
+                <p>企业文档往往充满噪音。</p>
+                <p>存在：</p>
+                <ul>
+                  <li>重复内容</li>
+                  <li>过期信息</li>
+                  <li>错误数据如果直接进入知识库。</li>
+                </ul>
+                <p>AI同样会学习错误知识。</p>
+                <h5>第三层：知识结构化</h5>
+                <p>很多企业失败在这里。</p>
+                <p>文档很多。</p>
+                <p>知识很少。</p>
+                <p>因为信息没有结构。</p>
+                <p>模型无法准确检索。</p>
+                <p>因此需要：</p>
+                <ul>
+                  <li>标签体系</li>
+                  <li>分类体系</li>
+                  <li>实体关系帮助模型快速找到正确内容。</li>
+                </ul>
+                <h5>第四层：持续更新</h5>
+                <p>知识库不是一次性项目。</p>
+                <p>业务每天都在变化。</p>
+                <p>知识库也必须同步更新。</p>
+                <p>否则准确率会快速下降。</p>
+                <h4>五、企业AI最大的风险，不是能力不足</h4>
+                <p>很多团队担心的问题是：</p>
+                <p>模型够不够聪明。</p>
+                <p>实际上真正危险的是：</p>
+                <p>模型太自信。</p>
+                <p>现实中最糟糕的情况不是：</p>
+                <p>AI不会回答。</p>
+                <p>而是：</p>
+                <p>AI回答错了。</p>
+                <p>因此成熟企业的Agent系统都会包含风险控制机制。</p>
+                <p>例如：</p>
+                <ul>
+                  <li>敏感问题识别</li>
+                  <li>高风险问题转人工</li>
+                  <li>低置信度拒答</li>
+                  <li>答案溯源机制优秀Agent的标准从来不是回答所有问题。</li>
+                </ul>
+                <p>而是知道哪些问题不应该回答。</p>
+                <h4>六、Agent正在从问答工具走向业务助手</h4>
+                <p>过去几年。</p>
+                <p>AI主要承担一个角色：</p>
+                <p>回答问题。</p>
+                <p>但未来几年。</p>
+                <p>AI的职责将发生变化。</p>
+                <p>它不再只是提供答案。</p>
+                <p>而是直接完成任务。</p>
+                <p>例如：</p>
+                <p>查询订单。</p>
+                <p>提交工单。</p>
+                <p>预约服务。</p>
+                <p>创建CRM记录。</p>
+                <p>调用ERP系统。</p>
+                <p>执行审批流程。</p>
+                <p>此时知识库的重要性会进一步提升。</p>
+                <p>因为Agent不仅要知道答案是什么。</p>
+                <p>还要知道下一步应该做什么。</p>
+                <p>真正的业务能力开始来自：</p>
+                <p>知识+流程+工具调用。</p>
+                <p>而不仅仅是语言生成。</p>
+                <h4>七、未来企业AI竞争的核心是什么？</h4>
+                <p>过去竞争模型。</p>
+                <p>未来竞争知识。</p>
+                <p>过去关注参数规模。</p>
+                <p>未来关注业务理解。</p>
+                <p>过去比拼推理能力。</p>
+                <p>未来比拼知识质量。</p>
+                <p>模型正在逐渐变成标准化基础设施。</p>
+                <p>就像云计算、电力和网络一样。</p>
+                <p>重要，但不会形成长期壁垒。</p>
+                <p>真正的壁垒正在转移到知识层。</p>
+                <p>谁拥有更完整的业务知识体系。</p>
+                <p>谁拥有更准确的数据资产。</p>
+                <p>谁拥有更成熟的知识工程能力。</p>
+                <p>谁就能构建出更有价值的AI Agent。</p>
+                <h4>给产品经理的实践方法论</h4>
+                <p>如果你准备建设企业AI Agent,可以按照下面五个步骤推进。</p>
+                <h5>第一步：先整理知识，而不是先选模型</h5>
+                <p>不要急着比较GPT、DeepSeek还是Claude。</p>
+                <p>先回答一个问题：</p>
+                <p>企业知识在哪里？</p>
+                <h5>第二步：建设统一知识库</h5>
+                <p>把FAQ、制度、产品规则、工单经验统一沉淀。</p>
+                <h5>第三步：建立知识治理机制</h5>
+                <p>明确：</p>
+                <ul>
+                  <li>谁负责维护</li>
+                  <li>谁负责审核</li>
+                  <li>谁负责更新</li>
+                </ul>
+                <h5>第四步：设计风险控制体系</h5>
+                <p>建立：</p>
+                <ul>
+                  <li>转人工机制</li>
+                  <li>敏感问题机制</li>
+                  <li>低置信度拒答机制</li>
+                </ul>
+                <h5>第五步：从问答场景逐步走向业务场景</h5>
+                <p>不要一开始就追求万能Agent。</p>
+                <p>先解决一个真实问题。</p>
+                <p>再逐步扩展到业务流程。</p>
+                <h4>写在最后</h4>
+                <p>很多人认为AI 时代最重要的是模型。</p>
+                <p>我越来越倾向于另一种判断：</p>
+                <p>模型决定下限。</p>
+                <p>知识决定上限。</p>
+                <p>未来几年，大模型会越来越便宜，也越来越普及。</p>
+                <p>但真正理解业务的人、真正掌握知识的人、真正能够把知识沉淀成系统的人，仍然稀缺。</p>
+                <p>而这，才是企业AI竞争真正开始的地方。</p>
+              </div>
+            </article>
           </div>
         </div>
       </div>
@@ -2021,24 +2472,6 @@
         </div>
 
         <div class="works-grid">
-          <article class="work-card reveal">
-            <div class="media media--regular">
-              <img src="https://images.unsplash.com/photo-1516321497487-e288fb19713f?q=80&w=1200&auto=format&fit=crop" alt="赛博朋克城市设定集">
-            </div>
-            <span class="work-category">Midjourney / Environment</span>
-            <h3>赛博朋克城市设定集</h3>
-            <p>利用 AI 探索未来高密度城市的垂直空间感与霓虹光影。</p>
-          </article>
-
-          <article class="work-card reveal">
-            <div class="media media--regular">
-              <img src="https://images.unsplash.com/photo-1518770660439-4636190af475?q=80&w=1200&auto=format&fit=crop" alt="梦幻自然生物图鉴">
-            </div>
-            <span class="work-category">Stable Diffusion / Concept Art</span>
-            <h3>梦幻自然生物图鉴</h3>
-            <p>结合有机形态与机械结构的超现实生物概念设计。</p>
-          </article>
-
           <button class="work-card tetris-card reveal" type="button" id="open-tetris">
             <div class="media media--regular">
               <div class="tetris-preview" aria-hidden="true">
@@ -2113,7 +2546,7 @@
         <div class="section-head reveal">
           <div>
             <span class="eyebrow">Portfolio</span>
-            <h2 class="section-title">摄影集 <em>/ Photography</em></h2>
+            <h2 class="section-title">拍照集 <em>/ Photography</em></h2>
           </div>
           <p class="section-note">摄影与 AI 艺术的交织。真实与虚幻在这里不再有明确的界限。</p>
         </div>
@@ -2121,21 +2554,21 @@
         <div class="gallery-grid">
           <a class="gallery-card gallery-card--wide reveal" href="#photography">
             <div class="media media--wide">
-              <img src="https://images.unsplash.com/photo-1506744626753-1fa44df31c78?q=80&w=1200&auto=format&fit=crop" alt="冰岛落日">
+              <img src="/images/photography-01.jpg" alt="城市落日">
             </div>
             <div class="card-meta">
-              <h3 class="card-title">冰岛落日 <small>/ 摄影</small></h3>
-              <span class="card-date">2025.10</span>
+              <h3 class="card-title">城市落日 <small>/ 摄影</small></h3>
+              <span class="card-date">2026.04</span>
             </div>
           </a>
 
           <a class="gallery-card gallery-card--tall reveal" href="#photography">
             <div class="media media--tall">
-              <img src="https://images.unsplash.com/photo-1604079628040-94301bb21b91?q=80&w=1000&auto=format&fit=crop" alt="山地地形">
+              <img class="photo-crop" src="/images/photography-02.jpg" alt="光影回廊">
             </div>
             <div class="card-meta">
-              <h3 class="card-title">山地回声 <small>/ 摄影</small></h3>
-              <span class="card-date">2026.01</span>
+              <h3 class="card-title">光影回廊 <small>/ 摄影</small></h3>
+              <span class="card-date">2024.04</span>
             </div>
           </a>
 
@@ -2158,6 +2591,36 @@
               <span class="card-date">2026.03</span>
             </div>
           </a>
+
+          <a class="gallery-card gallery-card--square reveal" href="#photography">
+            <div class="media media--square">
+              <img class="photo-crop" src="/images/photography-03.jpg" alt="市井灯火">
+            </div>
+            <div class="card-meta">
+              <h3 class="card-title">市井灯火 <small>/ 摄影</small></h3>
+              <span class="card-date">2024.04</span>
+            </div>
+          </a>
+
+          <a class="gallery-card gallery-card--square reveal" href="#photography">
+            <div class="media media--square">
+              <img class="photo-crop" src="/images/photography-04.jpg" alt="旋转木马">
+            </div>
+            <div class="card-meta">
+              <h3 class="card-title">旋转木马 <small>/ 摄影</small></h3>
+              <span class="card-date">2024.03</span>
+            </div>
+          </a>
+
+          <a class="gallery-card gallery-card--square reveal" href="#photography">
+            <div class="media media--square">
+              <img class="photo-crop" src="/images/photography-05.jpg" alt="海边日出">
+            </div>
+            <div class="card-meta">
+              <h3 class="card-title">海边日出 <small>/ 摄影</small></h3>
+              <span class="card-date">2025.07</span>
+            </div>
+          </a>
         </div>
       </div>
     </section>
@@ -2172,20 +2635,17 @@
         </div>
 
         <div class="hobbies-grid">
-          <article class="hobby-card reveal">
-            <div class="hobby-icon" style="color: var(--accent-orange);">C</div>
-            <h3>胶片冲洗</h3>
-            <p>享受在暗房里看着影像在药水中慢慢浮现的魔法时刻。</p>
+          <article class="hobby-photo-card hobby-photo-card--wide reveal">
+            <img src="/images/life-01.jpg" alt="书架">
           </article>
-          <article class="hobby-card reveal">
-            <div class="hobby-icon" style="color: var(--accent-purple);">&lt;/&gt;</div>
-            <h3>独立游戏开发</h3>
-            <p>用代码和引擎构建微小的互动世界，偏爱像素风与叙事向。</p>
+          <article class="hobby-photo-card hobby-photo-card--portrait reveal">
+            <img src="/images/life-02.jpg" alt="运动记录">
           </article>
-          <article class="hobby-card reveal">
-            <div class="hobby-icon" style="color: var(--accent-yellow);">M</div>
-            <h3>徒步与野营</h3>
-            <p>逃离屏幕，走进森林和高山，在自然中重置感知系统。</p>
+          <article class="hobby-photo-card hobby-photo-card--square reveal">
+            <img src="/images/life-03.jpg" alt="峰一我鹏">
+          </article>
+          <article class="hobby-photo-card hobby-photo-card--portrait reveal">
+            <img src="/images/life-04.jpg" alt="许愿牌">
           </article>
         </div>
       </div>
@@ -2202,7 +2662,6 @@
     const themeToggle = document.getElementById("theme-toggle");
     const articleSwitcher = document.getElementById("article-switcher");
     const root = document.documentElement;
-    const mediaQuery = window.matchMedia("(prefers-color-scheme: light)");
     let hasManualPreference = false;
 
     const applyTheme = (theme) => {
@@ -2213,7 +2672,7 @@
 
     const storedTheme = localStorage.getItem("personal-website-theme");
     hasManualPreference = storedTheme === "light" || storedTheme === "dark";
-    const initialTheme = hasManualPreference ? storedTheme : (mediaQuery.matches ? "light" : "dark");
+    const initialTheme = hasManualPreference ? storedTheme : "dark";
     applyTheme(initialTheme);
 
     const transitionTheme = (theme) => {
@@ -2266,32 +2725,26 @@
       const backButton = event.target.closest("[data-article-back]");
 
       if (openButton) {
+        const articleKey = openButton.getAttribute("data-article-open");
+        articleSwitcher.querySelectorAll("[data-article-detail]").forEach((detail) => {
+          detail.hidden = detail.getAttribute("data-article-detail") !== articleKey;
+        });
         articleSwitcher.classList.add("is-reading");
         window.requestAnimationFrame(() => {
-          articleSwitcher.querySelector(".article-feature")?.scrollIntoView({ behavior: "smooth", block: "start" });
+          articleSwitcher.querySelector(`[data-article-detail="${articleKey}"]`)?.scrollIntoView({ behavior: "smooth", block: "start" });
         });
       }
 
       if (backButton) {
         articleSwitcher.classList.remove("is-reading");
+        articleSwitcher.querySelectorAll("[data-article-detail]").forEach((detail) => {
+          detail.hidden = true;
+        });
         window.requestAnimationFrame(() => {
           articleSwitcher.querySelector(".article-list-view")?.scrollIntoView({ behavior: "smooth", block: "start" });
         });
       }
     });
-
-    const handleSystemThemeChange = (event) => {
-      if (hasManualPreference) {
-        return;
-      }
-      transitionTheme(event.matches ? "light" : "dark");
-    };
-
-    if (typeof mediaQuery.addEventListener === "function") {
-      mediaQuery.addEventListener("change", handleSystemThemeChange);
-    } else if (typeof mediaQuery.addListener === "function") {
-      mediaQuery.addListener(handleSystemThemeChange);
-    }
 
     (() => {
       const panel = document.getElementById("tetris-panel");
